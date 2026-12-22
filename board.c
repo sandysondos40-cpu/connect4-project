@@ -12,20 +12,21 @@ void initialize_board(char board[][col]){
 }
 void display_board(const char board[][col]){
     for(int i=0;i<col;i++){
-        printf("  %d ",i+1);     //prints from 1 to 7 for the col quantity
+        printf( coolcyan "  %d " reset ,i+1);     //prints from 1 to 7 for the col quantity
     }
     printf("\n");
     for (int i=0;i<row;i++){     //decorations
-        printf(red "+---+---+---+---+---+---+---+" reset "\n");
+        printf(softorange "+---+---+---+---+---+---+---+" reset "\n");
         for(int j=0;j<col;j++){
             
-            printf("| %c ",board[i][j]);
+            printf(softorange "| " reset);
+            printf(mint "%c " reset , board[i][j]);
             
 
         }
-        printf("|");
-        printf("\n");
+        printf( softorange "|");
+        printf("\n" reset );
     }
-    printf(red "+---+---+---+---+---+---+---+" reset "\n");
+    printf(softorange "+---+---+---+---+---+---+---+" reset "\n");
     
 }
