@@ -8,21 +8,6 @@ void intialize_board(char board[row][col]){
 
     }
 }
-#include <stdio.h>
-
-void display_board(char board[6][7])
-{
-    printf("  1   2   3   4   5   6   7\n");
-
-    for (int i = 0; i < 6; i++)
-    {
-        printf("|");
-
-        for (int j = 0; j < 7; j++)
-        {
-            printf(" %c |", board[i][j]);
-        }
-
-        printf("\n");
-    }
+void display_board(char board[row][col]){
+    
 }
