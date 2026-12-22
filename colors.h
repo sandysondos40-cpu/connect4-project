@@ -10,4 +10,7 @@
 #define reset   "\033[0m"
 #define bold    "\033[1m"
 #define underline "\033[4m"
+#define softorange "\033[38;5;208m"
+#define coolcyan "\033[38;5;117m"
+#define mint "\033[38;5;84m"
 #endif
