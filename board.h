@@ -1,3 +1,4 @@
+#ifndef Board
 #define Board
 #define row 6
 #define col 7
