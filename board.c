@@ -1,5 +1,6 @@
 #include "board.h"
 #include "colors.h"
+#include "game.h"
 #include <stdio.h>
 void initialize_board(char board[][col]){
     for (int i=0;i<row;i++){     //this intializes a 42 char array for our game
@@ -11,7 +12,7 @@ void initialize_board(char board[][col]){
     }
 }
 void display_board(const char board[][col]){
-    const char *indent = "                         ";
+    const char *indent = "                   \t             ";
 
     for(int i=0;i<col;i++){
         if(i == 0){
