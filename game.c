@@ -40,11 +40,11 @@ void rules() { //this prints the rules and fullfills how to play option
 }
 void exit_program()
 {
-    char *dots[] = {"", ".", "..", "...","....",".....","......"};
-    for (int i = 0; i < 7; i++)
+    char *dots[] = {"", ".", "..", "...","....",".....","......",".......","........","........."};
+    printf(yellow"thank you for playing our game :)"COLOR_RESET"\n");
+    for (int i = 0; i < 10; i++)
     {
-        printf("\rClosing%-3s", dots[i]);
-        fflush(stdout);
+        printf( red bold "\rClosing%s" COLOR_RESET , dots[i]);
         Sleep(500);
     }
     printf("\n");
