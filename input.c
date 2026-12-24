@@ -1,4 +1,5 @@
 #include "input.h"
+#include "colors.h"
 // 1. Receives input from the keyboard */
 int read_input(char *buffer, int size) {
     if (!buffer || size <= 0) return 0;
@@ -45,14 +46,14 @@ int get_menu_choice(int min_choice, int max_choice) {
     char buf[32];
     int choice = 0;
     while (1) {
-        printf("Enter choice (%d-%d): ", min_choice, max_choice);
+        printf(blue "select an option [%d-%d]:" reset "\n",min_choice,max_choice);
         if (!read_input(buf, (int)sizeof(buf))) {
             continue;
         }
         if (validate_input(buf, min_choice, max_choice, &choice)) {
             return choice;
         }
-        printf("Invalid choice! Please enter a number between %d and %d.\n", min_choice, max_choice);
+        printf(blue "sorry " green bold "[%d]" blue " is not a valid option please try again" reset "\n",choice);
     }
 }
 // 5. Receives a player's name 
@@ -98,8 +99,8 @@ GameCommand get_game_command(int *out_column) {
     return INVALID;
 }
 //7. Handles leftover input when necessary 
-void clear_input_buffer(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
+void clear_input_buffer(void){
+    int space;
+    while ((space = getchar()) != '\n' && space != EOF) {
     }
 }

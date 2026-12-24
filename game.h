@@ -3,5 +3,5 @@
 #define row 6
 #define col 7
 void rules();
-int menu();
+int main_menu();
 #endif
