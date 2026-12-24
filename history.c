@@ -35,16 +35,6 @@ void save_move_history(GameState *Game){
     push_undo(Game);
     clear_redo_history();}
 
-void save_mode_history(char board[row][col]){
-    if (undoCheck < 0)
-        return;
-    GameState newState = undoStack[undoCheck];
-    memcpy(newState.board,
-           board,
-           sizeof(newState.board));
-    push_undo(&newState);
-    clear_redo_history();}
-
 void undo_move(GameState *Game){
     if (Game == NULL || !is_undo_available())    return;
     if (redoCheck == max_history - 1)            return;
