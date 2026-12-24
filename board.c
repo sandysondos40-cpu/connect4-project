@@ -38,3 +38,51 @@ void display_board(const char board[][col]){
     printf("%s" softorange "+---+---+---+---+---+---+---+" reset "\n", space);
     
 }
+
+void reset_board(char board[][col]){
+  for (int i = 0; i < row; i++){
+    for (int j = 0; j < col; j++){
+      board[i][j] = ' ';
+    }
+  }
+}
+
+int is_column_full(char board[][col], int column){
+  if (column < 1 || column > col)
+    return 1;
+  column--;
+  if (board[0][column] != ' ')
+    return 1;
+
+  return 0;
+}
+
+int get_available_row(char board[][col], int column){
+  if (column < 1 || column > col) return -1;
+
+  column--;
+
+  for (int i = row - 1; i >= 0; i--) {
+    if (board[i][column] == ' ')
+      return i;
+  }
+
+  return -1;
+}
+
+int drop_piece(char board[][col], int column, char piece){
+  if (piece != 'X' && piece != 'O') return 0;
+  int available_row = get_available_row(board, column);
+  if (available_row == -1) return 0;
+  board[available_row][column - 1] = piece;
+
+  return 1;
+}
+
+int is_board_full(char board[][col]){
+  for (int j = 0; j < col; j++){
+    if (board[0][j] == ' ') return 0;
+  }
+
+  return 1;
+}
