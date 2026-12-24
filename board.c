@@ -18,24 +18,24 @@ void display_board(const char board[][col]){
         if(i == 0){
             printf("%s", space);
         }
-        printf( coolcyan "  %d " reset ,i+1);     //prints from 1 to 7 for the col quantity
+        printf( coolcyan "  %d " COLOR_RESET ,i+1);     //prints from 1 to 7 for the col quantity
     }
     printf("\n");
     for (int i=0;i<row;i++){     //decorations
-        printf("%s" softorange "+---+---+---+---+---+---+---+" reset "\n", space);
+        printf("%s" softorange "+---+---+---+---+---+---+---+" COLOR_RESET "\n", space);
         for(int j=0;j<col;j++){
             if(j == 0){
                 printf("%s", space);
             }
-            printf(softorange "| " reset);
-            printf(mint "%c " reset , board[i][j]);
+            printf(softorange "| " COLOR_RESET);
+            printf(mint "%c " COLOR_RESET , board[i][j]);
             
 
         }
         printf( softorange "|");
-        printf("\n" reset );
+        printf("\n" COLOR_RESET );
     }
-    printf("%s" softorange "+---+---+---+---+---+---+---+" reset "\n", space);
+    printf("%s" softorange "+---+---+---+---+---+---+---+" COLOR_RESET "\n", space);
     
 }
 

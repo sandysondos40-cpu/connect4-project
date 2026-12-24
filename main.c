@@ -36,7 +36,7 @@ int main() {
             continue;
         }
         if (choice == 6) {
-            return 0;
+            exit_program();
         }
     }
     char board[row][col];

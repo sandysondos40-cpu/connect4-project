@@ -46,14 +46,14 @@ int get_menu_choice(int min_choice, int max_choice) {
     char buf[32];
     int choice = 0;
     while (1) {
-        printf(blue "select an option [%d-%d]:" reset "\n",min_choice,max_choice);
+        printf(blue "select an option [%d-%d]:" COLOR_RESET "\n",min_choice,max_choice);
         if (!read_input(buf, (int)sizeof(buf))) {
             continue;
         }
         if (validate_input(buf, min_choice, max_choice, &choice)) {
             return choice;
         }
-        printf(blue "sorry " green bold "[%d]" blue " is not a valid option please try again" reset "\n",choice);
+        printf(blue "sorry " green bold "[%d]" blue " is not a valid option please try again" COLOR_RESET "\n",choice);
     }
 }
 // 5. Receives a player's name 
