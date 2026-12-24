@@ -3,6 +3,8 @@
 #include "game.h"
 #include "input.h"
 #include <windows.h>
+#include <string.h>
+#include "stats.h"
 int main_menu(void){ //this makes a menu interface with 6 options for the user 
 printf(bold red "\t\t\t  ==================================================\n");
 printf( bold red "\t\t\t\t   CONNECT 4 - TOURNAMENT EDITION" COLOR_RESET "\n");
@@ -49,4 +51,18 @@ void exit_program()
     }
     printf("\n");
     exit(0);
+}
+void initialize_game(int option, Player *player1, Player *player2){
+    if (player1 == NULL || (option == 1 && player2 == NULL)) {
+        return;
+    }
+
+    if (option == 1) {
+        initialize_player(player1);
+        initialize_player(player2);
+    } else if (option == 2) {
+        initialize_player(player1);
+        memset(player2, 0, sizeof(*player2));
+        snprintf(player2->name, sizeof(player2->name), "Computer");
+    }
 }

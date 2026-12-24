@@ -4,23 +4,22 @@
 #include "game.h"
 #include "input.h"
 #include <string.h>
+#include "stats.h"
 
 
 int main() {
     int choice;
+    Player player1;
+    Player player2;
 
     while (1) {
         choice = main_menu();
         if (choice == 1) {
-            char p1_name[50];
-            char p2_name[50];
-           get_player_name(p1_name, sizeof(p1_name), 1);
-           get_player_name(p2_name, sizeof(p2_name), 2);
+            initialize_game(choice, &player1, &player2);
             break;
         }
         if (choice == 2) {
-           char p1_name[50];
-           get_player_name(p1_name, sizeof(p1_name), 1);
+            initialize_game(choice, &player1, &player2);
             break;
         }
         if (choice == 3) {

@@ -57,10 +57,10 @@ int get_menu_choice(int min_choice, int max_choice) {
     }
 }
 // 5. Receives a player's name 
-void get_player_name(char *buffer, int size, int player_num) {
+void get_player_name(char *buffer, int size) {
     if (!buffer || size <= 0) return;
     while (1) {
-        printf("Enter Player %d name: ", player_num);
+        printf("Enter Player's name: ");
         if (!read_input(buffer, size)) {
             continue;
         }

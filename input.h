@@ -28,7 +28,7 @@ int get_column_input(int cols);
 // 4. Receives a menu selection 
 int get_menu_choice(int min_choice, int max_choice);
 // 5. Receives a player's name 
-void get_player_name(char *buffer, int size, int player_num);
+void get_player_name(char *buffer, int size);
 // 6. Identifies commands such as Undo, Redo, and Restart 
 GameCommand get_game_command(int *out_column);
 // 7. Handles leftover input when necessary 
