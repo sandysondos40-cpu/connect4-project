@@ -86,3 +86,73 @@ int is_board_full(char board[][col]){
 
   return 1;
 }
+
+int check_horizontal(char board[][col], int target_row, char piece){
+  if (target_row < 0 || target_row >= row) return 0;
+
+  int count = 0;
+  int max_count = 0;
+
+  for (int j = 0; j < col; j++) {
+    if (board[target_row][j] == piece) {
+      count++;
+      if (count > max_count) max_count = count;
+    }
+    else count = 0;
+  }
+
+  return max_count;
+}
+
+int check_vertical(char board[][col], int target_col, char piece){
+  if (target_col < 0 || target_col >= col) return 0;
+
+  int count = 0;
+  int max_count = 0;
+
+  for (int i = 0; i < row; i++) {
+    if (board[i][target_col] == piece) {
+      count++;
+      if (count > max_count) max_count = count;
+    }
+    else count = 0;
+  }
+
+  return max_count;
+}
+
+int check_diagonal_right(char board[][col], char piece){
+  int max_count = 0;
+
+  for (int i = 0; i < row; i++) {
+    for (int j = 0; j < col; j++){
+      int count = 0;
+
+      for (int k = 0; i + k < row && j + k < col; k++) {
+        if (board[i + k][j + k] == piece) count++;
+        else break;
+      }
+      if (count > max_count) max_count = count;
+    }
+  }
+
+  return max_count;
+}
+
+int check_diagonal_left(char board[][col], char piece){
+  int max_count = 0;
+
+  for (int i = 0; i < row; i++) {
+    for (int j = 0; j < col; j++){
+      int count = 0;
+
+      for (int k = 0; i - k >= 0 && j + k < col; k++) {
+        if (board[i - k][j + k] == piece) count++;
+        else break;
+      }
+      if (count > max_count) max_count = count;
+    }
+  }
+
+  return max_count;
+}
