@@ -1,9 +1,5 @@
 #include "input.h"
-void clear_input_buffer(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
-    }
-}
+// 1. Receives input from the keyboard */
 int read_input(char *buffer, int size) {
     if (!buffer || size <= 0) return 0;
     if (!fgets(buffer, size, stdin)) {
@@ -17,6 +13,7 @@ int read_input(char *buffer, int size) {
     }
     return 1;
 }
+// 2. Checks whether input is valid 
 int validate_input(const char *input, int min_val, int max_val, int *out_value) {
     if (!input || *input == '\0') return 0;
     char *end = NULL;
@@ -28,6 +25,7 @@ int validate_input(const char *input, int min_val, int max_val, int *out_value) 
     }
     return 1;
 }
+// 3. Receives the player's selected column 
 int get_column_input(int cols) {
     char buf[32];
     int selected_col = 0;
@@ -42,6 +40,7 @@ int get_column_input(int cols) {
         printf("Invalid column! Please enter a number between 1 and %d.\n", cols);
     }
 }
+// 4. Receives a menu selection 
 int get_menu_choice(int min_choice, int max_choice) {
     char buf[32];
     int choice = 0;
@@ -56,6 +55,7 @@ int get_menu_choice(int min_choice, int max_choice) {
         printf("Invalid choice! Please enter a number between %d and %d.\n", min_choice, max_choice);
     }
 }
+// 5. Receives a player's name 
 void get_player_name(char *buffer, int size, int player_num) {
     if (!buffer || size <= 0) return;
     while (1) {
@@ -74,6 +74,7 @@ void get_player_name(char *buffer, int size, int player_num) {
         break;
     }
 }
+// 6. Identifies commands such as Undo, Redo, and Restart 
 GameCommand get_game_command(int *out_column) {
     char buf[32];
     if (!read_input(buf, (int)sizeof(buf))) {
@@ -87,11 +88,18 @@ GameCommand get_game_command(int *out_column) {
     if (strcmp(buf, "n") == 0 || strcmp(buf, "restart") == 0) return RESTART;
     if (strcmp(buf, "s") == 0 || strcmp(buf, "save") == 0)    return SAVE;
     if (strcmp(buf, "q") == 0 || strcmp(buf, "quit") == 0)    return QUIT;
-
     int selected_col = 0;
     if (validate_input(buf, 1, BOARD_COLS, &selected_col)) {
         if (out_column) {
             *out_column = selected_col;
         }
-        return MOVE;}
-    return INVALID;}
+        return MOVE;
+    }
+    return INVALID;
+}
+//7. Handles leftover input when necessary 
+void clear_input_buffer(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+}
