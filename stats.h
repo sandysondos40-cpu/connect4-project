@@ -2,7 +2,7 @@
 #define STATS_H
 
 #define MAX_PLAYERS 100
-#define MAX_NAME 100
+#define MAX_NAME 80
 #define MAX_MATCHES 1000
 
 typedef struct
