@@ -82,13 +82,3 @@ int main() {
     display_board(board);
     return 0;
 }
-
-char board[row][col];
-
-initialize_board(board);
-
-drop_piece(board, 3, 'X');
-drop_piece(board, 3, 'O');
-drop_piece(board, 3, 'X');
-
-display_board(board);
