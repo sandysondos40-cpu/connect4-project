@@ -2,6 +2,7 @@
 #include "board.h"
 #include "colors.h"
 #include "game.h"
+#include "input.h"
 #include <string.h>
 int menu(){ //this makes a menu interface with 6 options for the user and returns user's option
 printf(bold red "\t\t\t  ==================================================\n");
@@ -21,6 +22,7 @@ while (choice>6||choice<1){   //takes a selection from the user
 printf( blue "sorry " green bold "%d" blue " is not a valid option please try again" reset "\n\n",choice);
 scanf("%d",&choice);
 }
+clear_input_buffer(); 
 return choice;
 }
 void rules() { //this prints the rules and fullfills how to play option
@@ -54,11 +56,15 @@ int main() {
     while (1) {
         choice = menu();
         if (choice == 1) {
-            // PvP
+            char p1_name[50];
+            char p2_name[50];
+           get_player_name(p1_name, sizeof(p1_name), 1);
+           get_player_name(p2_name, sizeof(p2_name), 2);
             break;
         }
         if (choice == 2) {
-            // PvC
+           char p1_name[50];
+           get_player_name(p1_name, sizeof(p1_name), 1);
             break;
         }
         if (choice == 3) {

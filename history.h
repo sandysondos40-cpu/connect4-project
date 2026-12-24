@@ -14,7 +14,6 @@ typedef struct{
     int winner;
 } GameState;
 void save_move_history(GameState *Game);
-void save_mode_history(char board[row][col]);
 void undo_move(GameState *Game);
 void redo_move(GameState *Game);
 void restart_game(GameState *Game);
