@@ -12,4 +12,5 @@ int check_horizontal(char board[][col], int target_row, char piece);
 int check_vertical(char board[][col], int target_col, char piece);
 int check_diagonal_right(char board[][col], char piece);
 int check_diagonal_left(char board[][col], char piece);
+int calculate_score(const char board[6][7], char piece);
 #endif
