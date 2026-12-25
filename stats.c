@@ -212,3 +212,88 @@ void search_players(Player players[], int count){
         printf("Player '%s' not found.\n", wanted_player);
     }
 }
+int calculate_score(const char board[6][7], char piece){
+  int score = 0;
+
+  // Horizontal
+  for (int i = 0; i < row; i++){
+    int count = 0;
+
+    for (int j = 0; j < col; j++){
+      if (board[i][j] == piece) count++;
+      else {
+        if (count == 4) score += 100;
+        else if (count == 5) score += 150;
+        else if (count == 6) score += 200;
+
+        count = 0;
+      }
+    }
+
+    if (count == 4) score += 100;
+    else if (count == 5) score += 150;
+    else if (count == 6) score += 200;
+  }
+
+  // Vertical
+  for (int j = 0; j < col; j++){
+    int count = 0;
+
+    for (int i = 0; i < row; i++){
+      if (board[i][j] == piece) count++;
+      else {
+        if (count == 4) score += 100;
+        else if (count == 5) score += 150;
+        else if (count == 6) score += 200;
+
+        count = 0;
+      }
+    }
+
+    if (count == 4) score += 100;
+    else if (count == 5) score += 150;
+    else if (count == 6) score += 200;
+  }
+
+  // Diagonal Right
+  for (int i = 0; i < row; i++){
+    for (int j = 0; j < col; j++){
+      if (board[i][j] == piece &&
+          (i == 0 || j == 0 || board[i - 1][j - 1] != piece)){
+
+        int count = 0;
+
+        for (int k = 0; i + k < row && j + k < col; k++){
+          if (board[i + k][j + k] == piece) count++;
+          else break;
+        }
+
+        if (count == 4) score += 100;
+        else if (count == 5) score += 150;
+        else if (count == 6) score += 200;
+      }
+    }
+  }
+
+  // Diagonal Left
+  for (int i = 0; i < row; i++){
+    for (int j = 0; j < col; j++){
+      if (board[i][j] == piece &&
+          (i == row - 1 || j == 0 || board[i + 1][j - 1] != piece)){
+
+        int count = 0;
+
+        for (int k = 0; i - k >= 0 && j + k < col; k++){
+          if (board[i - k][j + k] == piece) count++;
+          else break;
+        }
+
+        if (count == 4) score += 100;
+        else if (count == 5) score += 150;
+        else if (count == 6) score += 200;
+      }
+    }
+  }
+
+  return score;
+}
