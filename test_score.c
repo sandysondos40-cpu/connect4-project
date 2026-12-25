@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "board.h"
+#include "stats.h"
 
 int main(){
   char board[row][col];

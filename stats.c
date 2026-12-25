@@ -3,13 +3,23 @@
 #include <string.h>
 #include <ctype.h>
 #include "stats.h"
+#include "game.h"
 void initialize_player(Player *z){
+if (z == NULL) {
+    return;
+}
 printf("Enter player name: ");
 if (fgets(z->name, sizeof(z->name), stdin) != NULL) {
     z->name[strcspn(z->name, "\n")] = '\0';
 }
 printf("Enter age: ");
-scanf("%d", &z->age);
+while (scanf("%d", &z->age) != 1) {
+    printf("Invalid age. Enter an integer: ");
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF) {}
+}
+int ch;
+while ((ch = getchar()) != '\n' && ch != EOF) {}
 z->matches_played = 0;
 z->wins = 0;
 z->losses = 0;
@@ -41,13 +51,15 @@ printf("Error opening player_profiles.txt\n");
     return 0;
     }
 int count = 0;
-while (count < max && fscanf(frs, "%d | %d | %d | %d | %d | %d",
+while (count < max && fscanf(frs, "%79[^|] | %d | %d | %d | %d | %d | %d",
+        players[count].name,
         &players[count].age,
         &players[count].matches_played,
         &players[count].wins,
         &players[count].losses,
         &players[count].draws,
-        &players[count].highest_score) == 6 && fgets(players[count].name, sizeof(players[count].name), frs) != NULL) {
+        &players[count].highest_score) == 7) {
+        players[count].name[strcspn(players[count].name, "\n")] = '\0';
         count++;
     }
     fclose(frs);
@@ -212,6 +224,7 @@ void search_players(Player players[], int count){
         printf("Player '%s' not found.\n", wanted_player);
     }
 }
+
 int calculate_score(const char board[6][7], char piece){
   int score = 0;
 

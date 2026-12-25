@@ -4,15 +4,6 @@
 #define max_history 100
 #include "game.h"
 #include "board.h"
-typedef struct{
-    char board[row][col];
-    int currentPlayer;
-    int player1Score;
-    int player2Score;
-    int moveCount;
-    int gameOver;
-    int winner;
-} GameState;
 void save_move_history(GameState *Game);
 void undo_move(GameState *Game);
 void redo_move(GameState *Game);
