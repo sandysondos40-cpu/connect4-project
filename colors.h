@@ -7,7 +7,7 @@
 #define magenta "\033[35m"
 #define cyan    "\033[36m"
 #define white   "\033[37m"
-#define reset   "\033[0m"
+#define COLOR_RESET "\033[0m"
 #define bold    "\033[1m"
 #define underline "\033[4m"
 #define softorange "\033[38;5;208m"
