@@ -59,8 +59,8 @@ void rules() { //this prints the rules and fullfills how to play option
     printf(bold softorange "\t\t\t\t==========================================\n\n" COLOR_RESET);
 
     printf(bold yellow "HOW TO PLAY:\n" COLOR_RESET);
-    printf(" - Players take turns dropping discs into columns 1 to 7.\n");
-    printf(" - Discs fall to the lowest empty slot in that column.\n");
+    printf(gray " - Players take turns dropping discs into columns 1 to 7." COLOR_RESET "\n");
+    printf(gray " - Discs fall to the lowest empty slot in that column." COLOR_RESET "\n");
     printf(" - Player 1 plays as " bold mint "X" COLOR_RESET " | Player 2 (or computer) plays as " bold magenta "O" COLOR_RESET ".\n");
     printf(" - First to connect 4 in a row (horizontal, vertical,\n");
     printf("   or diagonal) wins the match.\n");
@@ -73,7 +73,7 @@ void rules() { //this prints the rules and fullfills how to play option
     printf(" - " bold red "Loss" COLOR_RESET " : +0 points\n");
     printf(" - Matches are saved to your history after each game.\n\n");
     printf(bold softorange "------------------------------------------\n" COLOR_RESET);
-    printf("Press Enter to return to the main menu...");
+    printf(bright_cyan "Press Enter to return to the main menu..." COLOR_RESET);
     clear_input_buffer();    
 }
 void exit_program()
@@ -125,8 +125,9 @@ void continue_saved_game(GameState *game)
     if (turn != 1 && turn != 2)
         turn = 1;
 
-    printf("\n========== CONNECT 4 ==========\n");
-    printf("Game ID: %d | Mode: %s\n", game->game_id, game->mode);
+    printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
+    printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: %s" COLOR_RESET "\n",
+           game->game_id, game->mode);
     display_board(game->board);
 
     for (;;) {
@@ -135,16 +136,16 @@ void continue_saved_game(GameState *game)
 
         if (strcmp(game->mode, "PvC") == 0 && turn == 2) {
             column = computer_move(game->board);
-            printf("\nComputer chooses column %d.\n", column);
+            printf(magenta "\nComputer chooses column %d." COLOR_RESET "\n", column);
         } else {
-            printf("\n%s (%c), choose a column:\n",
+            printf(bright_cyan "\n%s (%c)" COLOR_RESET ", choose a column:\n",
                    turn == 1 ? player1.name : player2.name, piece);
             column = get_column_input(col);
         }
 
         if (!drop_piece(game->board, column, piece)) {
             if (strcmp(game->mode, "PvC") != 0 || turn == 1)
-                printf("That column is full. Choose another column.\n");
+                printf(bright_yellow "That column is full. Choose another column." COLOR_RESET "\n");
             continue;
         }
         printf("\033[2J\033[H");
@@ -156,7 +157,7 @@ void continue_saved_game(GameState *game)
         game->turn = turn;
         game->scorePlayer1 = calculate_score(game->board, 'X');
         game->scorePlayer2 = calculate_score(game->board, 'O');
-        printf("Game ID: %d | %s: %d | %s: %d\n",
+        printf(cyan "Game ID: %d" COLOR_RESET " | " blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
                game->game_id,
                player1.name,
                game->scorePlayer1,

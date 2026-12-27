@@ -20,14 +20,14 @@ if (strcmp(z->name, "computer") != 0) {
     int index = find_player(players, *count, z->name);
     if (index != -1) {
         *z = players[index];
-        printf(bold softorange "Welcome back %s - your saved stats are loaded." COLOR_RESET "\n", z->name);
+        printf(bright_green "Welcome back %s - your saved stats are loaded." COLOR_RESET "\n", z->name);
         display_player_stats(z);
         return;
     }
 
-    printf("Enter age: ");
+    printf(bright_cyan "Enter age:" COLOR_RESET " ");
     while (scanf("%d", &z->age) != 1 || z->age < 1 || z->age > 120) {
-        printf("Invalid age. Enter an integer age [1-120]: ");
+        printf(bright_red "Invalid age." COLOR_RESET " Enter an integer age [1-120]: ");
         clear_input_buffer();
     }
     clear_input_buffer();
@@ -46,7 +46,7 @@ if (strcmp(z->name, "computer") != 0) {
 void save_player_profiles(Player players[], int n){
 FILE *fws = fopen("player_profiles.txt", "w");
 if (fws == NULL) {
-printf("Error opening player_profiles.txt\n");
+printf(bright_red "Error opening player_profiles.txt" COLOR_RESET "\n");
     return;
     }
 for (int i = 0; i < n; i++) {
@@ -64,7 +64,7 @@ for (int i = 0; i < n; i++) {
 int load_player_profiles(Player players[], int max){
 FILE *frs = fopen("player_profiles.txt", "r");
 if (frs == NULL) {
-printf("Error opening player_profiles.txt\n");
+printf(bright_red "Error opening player_profiles.txt" COLOR_RESET "\n");
     return 0;
     }
 int count = 0;
@@ -108,7 +108,7 @@ void update_player_stats(Player players[],int *count,const MatchRecord *match){
     p2 = find_player(players, *count, match->player2_name);
     if (p1 == -1 || p2 == -1)
     {
-        printf("Player profile not found!\n");
+        printf(bright_red "Player profile not found!" COLOR_RESET "\n");
         return;
     }
     players[p1].matches_played++;
@@ -136,7 +136,7 @@ void update_player_stats(Player players[],int *count,const MatchRecord *match){
 void record_match(const MatchRecord *match){
     FILE *frm = fopen("match_history.txt", "a");
     if (frm == NULL) {
-        printf("Error opening match_history.txt\n");
+        printf(bright_red "Error opening match_history.txt" COLOR_RESET "\n");
         return;
     }
     fprintf(frm, "%d | %s | %s | %s | %s | %d | %d | %s\n",
@@ -153,7 +153,7 @@ void record_match(const MatchRecord *match){
 int load_match_history(MatchRecord matches[],int max){
     FILE *fmh = fopen("match_history.txt", "r");
     if (fmh == NULL) {
-        printf("Error opening match_history.txt\n");
+        printf(bright_red "Error opening match_history.txt" COLOR_RESET "\n");
         return 0;
     }
     int pr = 0;
@@ -174,7 +174,7 @@ int load_match_history(MatchRecord matches[],int max){
 void save_match_history(MatchRecord matches[],int size){
     FILE *fsm = fopen("match_history.txt", "w");
     if (fsm == NULL) {
-        printf("Error opening match_history.txt\n");
+        printf(bright_red "Error opening match_history.txt" COLOR_RESET "\n");
         return;
     }
     for (int i = 0; i < size; i++) {
@@ -191,15 +191,15 @@ void save_match_history(MatchRecord matches[],int size){
     fclose(fsm);
 }
 void display_player_stats(const Player *p){
-    printf("\n========== PLAYER PROFILE ==========\n");
-    printf("Player Name: %s\n", p->name);
-    printf("Age: %d\n", p->age);
-    printf("Matches Played: %d\n", p->matches_played);
-    printf("Wins: %d\n", p->wins);
-    printf("Losses: %d\n", p->losses);
-    printf("Draws: %d\n", p->draws);
-    printf("Highest Score: %d\n", p->highest_score);
-    printf("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n");
+    printf(bright_blue "\n========== PLAYER PROFILE ==========\n" COLOR_RESET);
+    printf(blue "Player Name:" COLOR_RESET " %s\n", p->name);
+    printf(cyan "Age:" COLOR_RESET " %d\n", p->age);
+    printf(yellow "Matches Played:" COLOR_RESET " %d\n", p->matches_played);
+    printf(bright_green "Wins:" COLOR_RESET " %d\n", p->wins);
+    printf(bright_red "Losses:" COLOR_RESET " %d\n", p->losses);
+    printf(bright_yellow "Draws:" COLOR_RESET " %d\n", p->draws);
+    printf(mint "Highest Score:" COLOR_RESET " %d\n", p->highest_score);
+    printf(gray "=======================================" COLOR_RESET "\n");
 }
 void sort_players(Player players[], int count)  //order playes as descending order based on highest score and wins
 {
@@ -220,8 +220,8 @@ void sort_players(Player players[], int count)  //order playes as descending ord
 }
 void display_leaderboard(Player players[], int quantity){
     sort_players(players, quantity);
-    printf("\n============== LEADERBOARD ==============\n");
-    printf("%-6s %-20s %-14s %-10s %-8s\n",
+    printf(bright_blue "\n============== LEADERBOARD ==============\n" COLOR_RESET);
+    printf(bold_white "%-6s %-20s %-14s %-10s %-8s" COLOR_RESET "\n",
            "Rank", "Player", "Highest Score", "W-L-D", "Matches");
     for (int i = 0; i < quantity; i++) {
         char record[20];
@@ -229,14 +229,14 @@ void display_leaderboard(Player players[], int quantity){
                  players[i].wins,
                  players[i].losses,
                  players[i].draws);
-        printf("%-6d %-20s %-14d %-10s %-8d\n",
+        printf(cyan "%-6d" COLOR_RESET " %-20s " yellow "%-14d" COLOR_RESET " %-10s %-8d\n",
                i + 1,
                players[i].name,
                players[i].highest_score,
                record,
                players[i].matches_played);
     }
-    printf("==========================================================\n");
+    printf(gray "==========================================================\n" COLOR_RESET);
 }
 
 void display_highest_score_record(Player players[], int count){
@@ -246,8 +246,8 @@ void display_highest_score_record(Player players[], int count){
     (void)count;
     
     if (match_count == 0) {
-        printf("\n========== HIGHEST SCORE RECORD ==========\n");
-        printf("No completed matches recorded.\n");
+        printf(bright_yellow "\n========== HIGHEST SCORE RECORD ==========\n" COLOR_RESET);
+        printf(gray "No completed matches recorded." COLOR_RESET "\n");
         return;
     }
 
@@ -259,14 +259,14 @@ void display_highest_score_record(Player players[], int count){
             highest_score = matches[i].score2;
     }
 
-    printf("\n========== HIGHEST SCORE RECORD ==========\n");
-    printf("Highest Score: %d\n\n", highest_score);
-    printf("%-10s %-20s %-20s %-12s %-12s\n",
+    printf(bright_blue "\n========== HIGHEST SCORE RECORD ==========\n" COLOR_RESET);
+    printf(bright_yellow "Highest Score: %d" COLOR_RESET "\n\n", highest_score);
+    printf(bold_white "%-10s %-20s %-20s %-12s %-12s" COLOR_RESET "\n",
            "Game ID", "Player", "Opponent", "Date", "Result");
 
     for (int i = 0; i < match_count; i++) {
         if (matches[i].score1 == highest_score) {
-            printf("%-10d %-20s %-20s %-12.10s %-12s\n",
+            printf(cyan "%-10d" COLOR_RESET " %-20s %-20s %-12.10s %-12s\n",
                    matches[i].game_id,
                    matches[i].player1_name,
                    matches[i].player2_name,
@@ -274,7 +274,7 @@ void display_highest_score_record(Player players[], int count){
                    matches[i].outcome);
         }
         if (matches[i].score2 == highest_score) {
-            printf("%-10d %-20s %-20s %-12.10s %-12s\n",
+            printf(cyan "%-10d" COLOR_RESET " %-20s %-20s %-12.10s %-12s\n",
                    matches[i].game_id,
                    matches[i].player2_name,
                    matches[i].player1_name,
@@ -286,7 +286,7 @@ void display_highest_score_record(Player players[], int count){
 
 void search_players(Player players[], int count){
     char wanted_player[60];
-    printf("Enter player name to search: ");
+    printf(bright_cyan "Enter player name to search:" COLOR_RESET " ");
     if (fgets(wanted_player, sizeof(wanted_player), stdin) != NULL) {
         wanted_player[strcspn(wanted_player, "\n")] = '\0';
     }
@@ -296,23 +296,23 @@ void search_players(Player players[], int count){
             display_player_stats(&players[i]);
             found = 1;
             
-            printf("\n========== MATCH HISTORY FOR %s ==========\n",
+            printf(bright_blue "\n========== MATCH HISTORY FOR %s ==========\n" COLOR_RESET,
                    players[i].name);
             MatchRecord matches[MAX_MATCHES];
             int match_count = load_match_history(matches, MAX_MATCHES);
             int match_found = 0;
-            printf("%-10s %-20s %-12s %-12s\n",
+            printf(bold_white "%-10s %-20s %-12s %-12s" COLOR_RESET "\n",
                    "Game ID", "Opponent", "Score", "Result");
             for (int j = 0; j < match_count; j++) {
                 if (strcmp(matches[j].player1_name, wanted_player) == 0) {
-                    printf("%-10d %-20s %-12d %-12s\n",
+                    printf(cyan "%-10d" COLOR_RESET " %-20s %-12d %-12s\n",
                            matches[j].game_id,
                            matches[j].player2_name,
                            matches[j].score1,
                            matches[j].outcome);
                     match_found = 1;
                 } else if (strcmp(matches[j].player2_name, wanted_player) == 0) {
-                    printf("%-10d %-20s %-12d %-12s\n",
+                    printf(cyan "%-10d" COLOR_RESET " %-20s %-12d %-12s\n",
                            matches[j].game_id,
                            matches[j].player1_name,
                            matches[j].score2,
@@ -321,12 +321,12 @@ void search_players(Player players[], int count){
                 }
             }
             if (!match_found)
-                printf("No matches found for this player.\n");
+                printf(gray "No matches found for this player." COLOR_RESET "\n");
             break;
         }
     }
     if (!found) {
-        printf("Player '%s' not found.\n", wanted_player);
+        printf(bright_red "Player '%s' not found." COLOR_RESET "\n", wanted_player);
     }
 }
 
@@ -425,24 +425,24 @@ void leader_board_options(int option){
     } else if (option == 4) {
         MatchRecord matches[MAX_MATCHES];
         int count = load_match_history(matches, MAX_MATCHES);
-        printf("\n============= RECENT MATCHES =============\n");
-        printf("%-10s %-15s %-15s %-12s\n",
+        printf(bright_blue "\n============= RECENT MATCHES =============\n" COLOR_RESET);
+        printf(bold_white "%-10s %-15s %-15s %-12s" COLOR_RESET "\n",
                "Game ID", "Player 1", "Player 2", "Result");
         int first = count - 5;
         if (first < 0)
             first = 0;
         for (int i = count - 1; i >= first; i--) {
-            printf("%-10d %-15s %-15s %-12s\n",
+            printf(cyan "%-10d" COLOR_RESET " %-15s %-15s %-12s\n",
                    matches[i].game_id,
                    matches[i].player1_name,
                    matches[i].player2_name,
                    matches[i].outcome);
         }
         if (count == 0)
-            printf("No matches recorded.\n");
+            printf(gray "No matches recorded." COLOR_RESET "\n");
     } else if (option == 5) {
         char date[30];
-        printf("Enter date (DD/MM/YYYY): ");
+        printf(bright_cyan "Enter date (DD/MM/YYYY):" COLOR_RESET " ");
         if (fgets(date, sizeof(date), stdin) != NULL)
             date[strcspn(date, "\n")] = '\0';
 
@@ -450,7 +450,7 @@ void leader_board_options(int option){
         int count = load_match_history(matches, MAX_MATCHES);
         filter_matches_by_date(matches, count, date);
     } else if (option == 6) {
-        printf("Returning to main menu....\n");
+        printf(bright_yellow "Returning to main menu." COLOR_RESET "\n");
     }
 }
 
@@ -467,39 +467,39 @@ void filter_matches_by_date(MatchRecord matches[], int count,
         strncpy(file_date, date, 10);
         file_date[10] = '\0';
     } else {
-        printf("Invalid date format. Use DD/MM/YYYY.\n");
+        printf(bright_red "Invalid date format. Use DD/MM/YYYY." COLOR_RESET "\n");
         return;
     }
 
-    printf("\n========== MATCHES ON %s ==========\n", date);
+    printf(bright_blue "\n========== MATCHES ON %s ==========\n" COLOR_RESET, date);
     int found = 0;
     for (int i = 0; i < count; i++) {
         if (strncmp(matches[i].date, file_date, 10) == 0) {
-            printf("Game ID: %d\n", matches[i].game_id);
-            printf("%s vs %s\n",
+            printf(cyan "Game ID: %d" COLOR_RESET "\n", matches[i].game_id);
+            printf(blue "%s" COLOR_RESET " vs " blue "%s" COLOR_RESET "\n",
                    matches[i].player1_name,
                    matches[i].player2_name);
-            printf("Score: %d - %d\n",
+            printf(yellow "Score:" COLOR_RESET " %d - %d\n",
                    matches[i].score1,
                    matches[i].score2);
-            printf("Result: %s\n\n",
+            printf(bright_green "Result:" COLOR_RESET " %s\n\n",
                    matches[i].outcome);
             found = 1;
         }
     }
     if (!found)
-        printf("No matches found in that date range.\n");
+        printf(gray "No matches found in that date range." COLOR_RESET "\n");
 }
 
 void display_match_history(MatchRecord matches[], int count)
 {
-    printf("\n========== MATCH HISTORY ==========\n");
+    printf(bright_blue "\n========== MATCH HISTORY ==========\n" COLOR_RESET);
     if (count == 0) {
-        printf("No matches recorded.\n");
+        printf(gray "No matches recorded." COLOR_RESET "\n");
         return;
     }
     for (int i = 0; i < count; i++) {
-        printf("%d | %s | %s | %s | %s | %d | %d | %s\n",
+        printf(cyan "%d" COLOR_RESET " | %s | %s | %s | %s | %d | %d | %s\n",
                matches[i].game_id,
                matches[i].date,
                matches[i].mode,

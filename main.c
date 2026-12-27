@@ -30,7 +30,7 @@ int main() {
         if (choice == 3) {   // Load saved game
             int game_id;
             list_saved_games();
-            printf("Enter saved game ID: ");
+            printf(bright_cyan "Enter saved game ID:" COLOR_RESET "\n");
             if (scanf("%d", &game_id) != 1) {
                 clear_input_buffer();
                 printf(bold red "Invalid game ID." COLOR_RESET "\n");
@@ -59,11 +59,11 @@ int main() {
 
                 int leaderboard_choice = get_menu_choice(1, 6);
                 if (leaderboard_choice == 6) {
-                    printf("Returning to main menu.\n");
+                    printf(bright_yellow "Returning to main menu." COLOR_RESET "\n");
                     break;
                 }
                 leader_board_options(leaderboard_choice);
-                printf("\nPress Enter to return to the leaderboard options...");
+                printf(bright_cyan "\nPress Enter to return to the leaderboard options..." COLOR_RESET);
                 clear_input_buffer();
             }
             continue;

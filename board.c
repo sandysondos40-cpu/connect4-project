@@ -179,13 +179,13 @@ int check_draw(char board[][col]){
 
 void display_game_over(const char *player1_name, const char *player2_name,
                        int score1, int score2, int winner){
-  printf("\n========== MATCH RESULT ==========\n");
-  printf("%s: %d | %s: %d\n",
+  printf(bright_blue "\n========== MATCH RESULT ==========\n" COLOR_RESET);
+  printf(blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
          player1_name, score1, player2_name, score2);
   if (winner == 1)
-    printf("Winner: %s\n", player1_name);
+    printf(bright_green "Winner: %s" COLOR_RESET "\n", player1_name);
   else if (winner == 2)
-    printf("Winner: %s\n", player2_name);
+    printf(bright_green "Winner: %s" COLOR_RESET "\n", player2_name);
   else
-    printf("Outcome: Draw\n");
+    printf(bright_yellow "Outcome: Draw" COLOR_RESET "\n");
 }

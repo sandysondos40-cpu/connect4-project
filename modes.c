@@ -3,6 +3,7 @@
 #include "input.h"
 #include "stats.h"
 #include "save_load.h"
+#include "colors.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,19 +18,20 @@ void start_pvp(Player *player1, Player *player2)
     initialize_board(board);
     int turn = 1;
     int game_id = generate_game_id();
-    printf("\n========== CONNECT 4 ==========\n");
-    printf("Game ID: %d | Mode: PvP\n", game_id);
-    printf("%s: 0 | %s: 0\n", player1->name, player2->name);
+    printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
+    printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: PvP" COLOR_RESET "\n", game_id);
+    printf(blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
+           player1->name, 0, player2->name, 0);
     display_board(board);
 
     for (;;) {
         char piece = (turn == 1) ? 'X' : 'O';
-        printf("\n%s (%c), choose a column:\n",
+        printf(bright_cyan "\n%s (%c)" COLOR_RESET ", choose a column:\n",
                turn == 1 ? player1->name : player2->name, piece);
 
         int column = get_column_input(col);
         if (!drop_piece(board, column, piece)) {
-            printf("That column is full. Choose another column.\n");
+            printf(bright_yellow "That column is full. Choose another column." COLOR_RESET "\n");
             continue;
         }
         printf("\033[2J\033[H");
@@ -38,7 +40,7 @@ void start_pvp(Player *player1, Player *player2)
 
         int score1 = calculate_score(board, 'X');
         int score2 = calculate_score(board, 'O');
-        printf("Game ID: %d | %s: %d | %s: %d\n",
+        printf(cyan "Game ID: %d" COLOR_RESET " | " blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
                game_id, player1->name, score1, player2->name, score2);
 
         if (is_board_full(board)) {
@@ -70,20 +72,21 @@ void start_pvc(Player *player1, Player *player2)
     initialize_board(board);
     int turn = 1;
     int game_id = generate_game_id();
-    printf("\n========== CONNECT 4 ==========\n");
-    printf("Game ID: %d | Mode: PvC\n", game_id);
-    printf("%s: 0 | Computer: 0\n", player1->name);
+    printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
+    printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: PvC" COLOR_RESET "\n", game_id);
+    printf(blue "%s" COLOR_RESET ": %d | " magenta "Computer" COLOR_RESET ": %d\n",
+           player1->name, 0, 0);
     display_board(board);
 
     for (;;) {
         int column;
         char piece = (turn == 1) ? 'X' : 'O';
         if (turn == 1) {
-            printf("\n%s (%c), choose a column:\n", player1->name, piece);
+            printf(bright_cyan "\n%s (%c)" COLOR_RESET ", choose a column:\n", player1->name, piece);
             column = get_column_input(col);
         } else {
             column = computer_move(board);
-            printf("\nComputer chooses column %d.\n", column);
+            printf(magenta "\nComputer chooses column %d." COLOR_RESET "\n", column);
         }
 
         if (!drop_piece(board, column, piece)) {
@@ -95,7 +98,7 @@ void start_pvc(Player *player1, Player *player2)
 
         int score1 = calculate_score(board, 'X');
         int score2 = calculate_score(board, 'O');
-        printf("Game ID: %d | %s: %d | Computer: %d\n",
+        printf(cyan "Game ID: %d" COLOR_RESET " | " blue "%s" COLOR_RESET ": %d | " magenta "Computer" COLOR_RESET ": %d\n",
                game_id, player1->name, score1, score2);
 
         if (is_board_full(board)) {

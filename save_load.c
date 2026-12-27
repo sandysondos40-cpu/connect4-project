@@ -1,5 +1,6 @@
 #include "save_load.h"
 #include "board.h"
+#include "colors.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -229,7 +230,7 @@ for (int i = 0; i < ROWS; i++) {
          }
     }
  if (moves == 0) {
-    printf("Cannot save an empty game. Make at least one move first.\n");
+    printf(bright_yellow "Cannot save an empty game. Make at least one move first." COLOR_RESET "\n");
     return 0;
 }
 if (is_game_finished(game))
@@ -266,8 +267,8 @@ for (int i = 0; i < ROWS; i++)
         fprintf(fs, "\n");
     }
     fclose(fs);
-    printf("Game saved successfully!\n");
-    printf("Game ID: %d\n", game->game_id);
+    printf(bright_green "Game saved successfully!" COLOR_RESET "\n");
+    printf(cyan "Game ID: %d" COLOR_RESET "\n", game->game_id);
     return 1;
 }
 int load_game(int game_id, GameState *game) // Function to load a saved game state from a file
@@ -276,27 +277,27 @@ int load_game(int game_id, GameState *game) // Function to load a saved game sta
         return 0;
     }
     if (!validate_saved_game(game_id)) {
-        printf("Error: Saved game is corrupted.\n");
+        printf(bright_red "Error: Saved game is corrupted." COLOR_RESET "\n");
         return 0;
     }
 
     GameState wanted;
     if (!read_saved_file(game_id, &wanted)) {
-        printf("Error: Could not read saved game.\n");
+        printf(bright_red "Error: Could not read saved game." COLOR_RESET "\n");
         return 0;
     }
     if (wanted.game_id != game_id) {
-        printf("Error: Game ID mismatch.\n");
+        printf(bright_red "Error: Game ID mismatch." COLOR_RESET "\n");
         return 0;
     }
     if (is_game_finished(&wanted)) {
-        printf("Error: This game has already finished.\n");
+        printf(bright_yellow "Error: This game has already finished." COLOR_RESET "\n");
         return 0;
     }
 
     *game = wanted;
-    printf("Game loaded successfully!\n");
-    printf("Game ID: %d\n", game->game_id);
+    printf(bright_green "Game loaded successfully!" COLOR_RESET "\n");
+    printf(cyan "Game ID: %d" COLOR_RESET "\n", game->game_id);
     return 1;
 }
 void list_saved_games(void)
@@ -307,18 +308,18 @@ int found = 0;
  HANDLE target =FindFirstFileA("saves\\game_*.txt", &explorer);
  if (target == INVALID_HANDLE_VALUE)
     {
-        printf("No saved games found!\n");
+        printf(bright_yellow "No saved games found!" COLOR_RESET "\n");
         return;
     }
 do
 {
-    printf("%s\n", explorer.cFileName);
+    printf(cyan "%s" COLOR_RESET "\n", explorer.cFileName);
     found = 1;        
 } while (FindNextFileA(target, &explorer));
 FindClose(target);
 #endif
 if (!found){
-    printf("No saved games found!\n");}
+    printf(bright_yellow "No saved games found!" COLOR_RESET "\n");}
 }
 int find_saved_game(int game_id) // Function to check if a saved game exists
 {
@@ -412,10 +413,10 @@ char saved_games[100];
 make_filename(game_id, saved_games);
 if (remove(saved_games) == 0)
     {
-        printf("Saved game deleted successfully.\n");
+        printf(bright_green "Saved game deleted successfully." COLOR_RESET "\n");
         return 1;
     }
-printf("Error deleting saved game.\n");
+printf(bright_red "Error deleting saved game." COLOR_RESET "\n");
 
     return 0;
 }
