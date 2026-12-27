@@ -44,21 +44,28 @@ int main() {
             continue;
         }
         if (choice == 4) {   // Leaderboard & history
-            printf(blue "\n========================================\n"
-                    red "       LEADERBOARD & MATCH HISTORY\n" blue
-                   "========================================\n\n"
-                  yellow "1. Top Players Leaderboard by highest score record\n"
-                   "2. Search Player\n"
-                   "3. Highest Score Record\n"
-                   "4. Recent Matches\n"
-                   "5. Filter Matches by Date\n"
-                   "6. Return to Main Menu\n\n" red
-                   "========================================\n" blue
-                   "Choose an option:" COLOR_RESET "\n");
+            while (1) {
+                printf(blue "\n========================================\n"
+                        red "       LEADERBOARD & MATCH HISTORY\n" blue
+                       "========================================\n\n"
+                       yellow "1. Top Players Leaderboard\n"
+                       "2. Search Player\n"
+                       "3. Highest Score Record\n"
+                       "4. Recent Matches\n"
+                       "5. Filter Matches by Date\n"
+                       "6. Return to Main Menu\n\n" red
+                       "========================================\n" blue
+                       "Choose an option:" COLOR_RESET "\n");
 
-            int leaderboard_choice = get_menu_choice(1, 6);
-            leader_board_options(leaderboard_choice);
-            
+                int leaderboard_choice = get_menu_choice(1, 6);
+                if (leaderboard_choice == 6) {
+                    printf("Returning to main menu.\n");
+                    break;
+                }
+                leader_board_options(leaderboard_choice);
+                printf("\nPress Enter to return to the leaderboard options...");
+                clear_input_buffer();
+            }
             continue;
         }
         if (choice == 5) {

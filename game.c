@@ -127,10 +127,9 @@ void continue_saved_game(GameState *game)
 
     printf("\n========== CONNECT 4 ==========\n");
     printf("Game ID: %d | Mode: %s\n", game->game_id, game->mode);
+    display_board(game->board);
 
     for (;;) {
-        display_board(game->board);
-
         int column;
         char piece = (turn == 1) ? 'X' : 'O';
 
@@ -148,6 +147,9 @@ void continue_saved_game(GameState *game)
                 printf("That column is full. Choose another column.\n");
             continue;
         }
+        printf("\033[2J\033[H");
+        display_board(game->board);
+        fflush(stdout);
 
         game->moveCount++;
         game->currentPlayer = turn;
@@ -162,7 +164,6 @@ void continue_saved_game(GameState *game)
                game->scorePlayer2);
 
         if (is_board_full(game->board)) {
-            display_board(game->board);
             game->gameOver = 1;
 
             MatchRecord match = calculate_match_result(game->board, game->game_id,

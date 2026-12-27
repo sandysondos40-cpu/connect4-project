@@ -20,9 +20,9 @@ void start_pvp(Player *player1, Player *player2)
     printf("\n========== CONNECT 4 ==========\n");
     printf("Game ID: %d | Mode: PvP\n", game_id);
     printf("%s: 0 | %s: 0\n", player1->name, player2->name);
+    display_board(board);
 
     for (;;) {
-        display_board(board);
         char piece = (turn == 1) ? 'X' : 'O';
         printf("\n%s (%c), choose a column:\n",
                turn == 1 ? player1->name : player2->name, piece);
@@ -32,6 +32,9 @@ void start_pvp(Player *player1, Player *player2)
             printf("That column is full. Choose another column.\n");
             continue;
         }
+        printf("\033[2J\033[H");
+        display_board(board);
+        fflush(stdout);
 
         int score1 = calculate_score(board, 'X');
         int score2 = calculate_score(board, 'O');
@@ -39,7 +42,6 @@ void start_pvp(Player *player1, Player *player2)
                game_id, player1->name, score1, player2->name, score2);
 
         if (is_board_full(board)) {
-            display_board(board);
             MatchRecord match = calculate_match_result(board, game_id, "PvP", player1, player2);
             update_player_stats(players, &player_count, &match);
             record_match(&match);
@@ -71,10 +73,9 @@ void start_pvc(Player *player1, Player *player2)
     printf("\n========== CONNECT 4 ==========\n");
     printf("Game ID: %d | Mode: PvC\n", game_id);
     printf("%s: 0 | Computer: 0\n", player1->name);
+    display_board(board);
 
     for (;;) {
-        display_board(board);
-
         int column;
         char piece = (turn == 1) ? 'X' : 'O';
         if (turn == 1) {
@@ -88,6 +89,9 @@ void start_pvc(Player *player1, Player *player2)
         if (!drop_piece(board, column, piece)) {
             continue;
         }
+        printf("\033[2J\033[H");
+        display_board(board);
+        fflush(stdout);
 
         int score1 = calculate_score(board, 'X');
         int score2 = calculate_score(board, 'O');
@@ -95,7 +99,6 @@ void start_pvc(Player *player1, Player *player2)
                game_id, player1->name, score1, score2);
 
         if (is_board_full(board)) {
-            display_board(board);
             MatchRecord match = calculate_match_result(board, game_id, "PvC", player1, player2);
             update_player_stats(players, &player_count, &match);
             record_match(&match);
