@@ -220,17 +220,20 @@ void sort_players(Player players[], int count)  //order playes as descending ord
 }
 void display_leaderboard(Player players[], int quantity){
     sort_players(players, quantity);
-    printf("\n========== LEADERBOARD ==========\n");
-    printf("%-5s %-20s %-15s %-12s %-10s\n",
+    printf("\n============== LEADERBOARD ==============\n");
+    printf("%-6s %-20s %-14s %-10s %-8s\n",
            "Rank", "Player", "Highest Score", "W-L-D", "Matches");
     for (int i = 0; i < quantity; i++) {
-        printf("%-5d %-20s %-15d %d-%d-%d %-10d\n",
+        char record[20];
+        snprintf(record, sizeof(record), "%d-%d-%d",
+                 players[i].wins,
+                 players[i].losses,
+                 players[i].draws);
+        printf("%-6d %-20s %-14d %-10s %-8d\n",
                i + 1,
                players[i].name,
                players[i].highest_score,
-               players[i].wins,
-               players[i].losses,
-               players[i].draws,
+               record,
                players[i].matches_played);
     }
     printf("==========================================================\n");
