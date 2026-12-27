@@ -221,20 +221,66 @@ void sort_players(Player players[], int count)  //order playes as descending ord
 void display_leaderboard(Player players[], int quantity){
     sort_players(players, quantity);
     printf("\n========== LEADERBOARD ==========\n");
-    printf("%-20s %-5s %-15s %-10s %-10s %-10s %-15s\n", "Player Name", "Age", "Matches Played", "Wins", "Losses", "Draws", "Highest Score");
+    printf("%-5s %-20s %-15s %-12s %-10s\n",
+           "Rank", "Player", "Highest Score", "W-L-D", "Matches");
     for (int i = 0; i < quantity; i++) {
-        printf("%d\t%-20s %-5d %-15d %-10d %-10d %-10d %-15d\n",
+        printf("%-5d %-20s %-15d %d-%d-%d %-10d\n",
                i + 1,
                players[i].name,
-               players[i].age,
-               players[i].matches_played,
+               players[i].highest_score,
                players[i].wins,
                players[i].losses,
                players[i].draws,
-               players[i].highest_score);
+               players[i].matches_played);
     }
-    printf("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n");
+    printf("==========================================================\n");
 }
+
+void display_highest_score_record(Player players[], int count){
+    MatchRecord matches[MAX_MATCHES];
+    int match_count = load_match_history(matches, MAX_MATCHES);
+    (void)players;
+    (void)count;
+    
+    if (match_count == 0) {
+        printf("\n========== HIGHEST SCORE RECORD ==========\n");
+        printf("No completed matches recorded.\n");
+        return;
+    }
+
+    int highest_score = -1;
+    for (int i = 0; i < match_count; i++) {
+        if (matches[i].score1 > highest_score)
+            highest_score = matches[i].score1;
+        if (matches[i].score2 > highest_score)
+            highest_score = matches[i].score2;
+    }
+
+    printf("\n========== HIGHEST SCORE RECORD ==========\n");
+    printf("Highest Score: %d\n\n", highest_score);
+    printf("%-10s %-20s %-20s %-12s %-12s\n",
+           "Game ID", "Player", "Opponent", "Date", "Result");
+
+    for (int i = 0; i < match_count; i++) {
+        if (matches[i].score1 == highest_score) {
+            printf("%-10d %-20s %-20s %-12.10s %-12s\n",
+                   matches[i].game_id,
+                   matches[i].player1_name,
+                   matches[i].player2_name,
+                   matches[i].date,
+                   matches[i].outcome);
+        }
+        if (matches[i].score2 == highest_score) {
+            printf("%-10d %-20s %-20s %-12.10s %-12s\n",
+                   matches[i].game_id,
+                   matches[i].player2_name,
+                   matches[i].player1_name,
+                   matches[i].date,
+                   matches[i].outcome);
+        }
+    }
+}
+
 void search_players(Player players[], int count){
     char wanted_player[60];
     printf("Enter player name to search: ");
@@ -246,6 +292,33 @@ void search_players(Player players[], int count){
         if (strcmp(players[i].name, wanted_player) == 0) {
             display_player_stats(&players[i]);
             found = 1;
+            
+            printf("\n========== MATCH HISTORY FOR %s ==========\n",
+                   players[i].name);
+            MatchRecord matches[MAX_MATCHES];
+            int match_count = load_match_history(matches, MAX_MATCHES);
+            int match_found = 0;
+            printf("%-10s %-20s %-12s %-12s\n",
+                   "Game ID", "Opponent", "Score", "Result");
+            for (int j = 0; j < match_count; j++) {
+                if (strcmp(matches[j].player1_name, wanted_player) == 0) {
+                    printf("%-10d %-20s %-12d %-12s\n",
+                           matches[j].game_id,
+                           matches[j].player2_name,
+                           matches[j].score1,
+                           matches[j].outcome);
+                    match_found = 1;
+                } else if (strcmp(matches[j].player2_name, wanted_player) == 0) {
+                    printf("%-10d %-20s %-12d %-12s\n",
+                           matches[j].game_id,
+                           matches[j].player1_name,
+                           matches[j].score2,
+                           matches[j].outcome);
+                    match_found = 1;
+                }
+            }
+            if (!match_found)
+                printf("No matches found for this player.\n");
             break;
         }
     }
@@ -254,7 +327,7 @@ void search_players(Player players[], int count){
     }
 }
 
-int calculate_score(const char board[6][7], char piece){
+int calculate_score(char board[6][7], char piece){
   int score = 0;
 
   // Horizontal
@@ -338,4 +411,99 @@ int calculate_score(const char board[6][7], char piece){
   }
 
   return score;
+}
+void leader_board_options(int option){
+    if (option == 1) {
+        display_leaderboard(players, player_count);
+    } else if (option == 2) {
+        search_players(players, player_count);
+    } else if (option == 3) {
+        display_highest_score_record(players, player_count);
+    } else if (option == 4) {
+        MatchRecord matches[MAX_MATCHES];
+        int count = load_match_history(matches, MAX_MATCHES);
+        printf("\n============= RECENT MATCHES =============\n");
+        printf("%-10s %-15s %-15s %-12s\n",
+               "Game ID", "Player 1", "Player 2", "Result");
+        int first = count - 5;
+        if (first < 0)
+            first = 0;
+        for (int i = count - 1; i >= first; i--) {
+            printf("%-10d %-15s %-15s %-12s\n",
+                   matches[i].game_id,
+                   matches[i].player1_name,
+                   matches[i].player2_name,
+                   matches[i].outcome);
+        }
+        if (count == 0)
+            printf("No matches recorded.\n");
+    } else if (option == 5) {
+        char date[30];
+        printf("Enter date (DD/MM/YYYY): ");
+        if (fgets(date, sizeof(date), stdin) != NULL)
+            date[strcspn(date, "\n")] = '\0';
+
+        MatchRecord matches[MAX_MATCHES];
+        int count = load_match_history(matches, MAX_MATCHES);
+        filter_matches_by_date(matches, count, date);
+    } else if (option == 6) {
+        printf("Returning to main menu....\n");
+    }
+}
+
+void filter_matches_by_date(MatchRecord matches[], int count,
+                            const char date[])
+{
+    char file_date[11];
+    memset(file_date, 0, sizeof(file_date));
+
+    if (strlen(date) == 10 && date[2] == '/' && date[5] == '/') {
+        snprintf(file_date, sizeof(file_date), "%.4s-%.2s-%.2s",
+                 date + 6, date + 3, date);
+    } else if (strlen(date) >= 10) {
+        strncpy(file_date, date, 10);
+        file_date[10] = '\0';
+    } else {
+        printf("Invalid date format. Use DD/MM/YYYY.\n");
+        return;
+    }
+
+    printf("\n========== MATCHES ON %s ==========\n", date);
+    int found = 0;
+    for (int i = 0; i < count; i++) {
+        if (strncmp(matches[i].date, file_date, 10) == 0) {
+            printf("Game ID: %d\n", matches[i].game_id);
+            printf("%s vs %s\n",
+                   matches[i].player1_name,
+                   matches[i].player2_name);
+            printf("Score: %d - %d\n",
+                   matches[i].score1,
+                   matches[i].score2);
+            printf("Result: %s\n\n",
+                   matches[i].outcome);
+            found = 1;
+        }
+    }
+    if (!found)
+        printf("No matches found in that date range.\n");
+}
+
+void display_match_history(MatchRecord matches[], int count)
+{
+    printf("\n========== MATCH HISTORY ==========\n");
+    if (count == 0) {
+        printf("No matches recorded.\n");
+        return;
+    }
+    for (int i = 0; i < count; i++) {
+        printf("%d | %s | %s | %s | %s | %d | %d | %s\n",
+               matches[i].game_id,
+               matches[i].date,
+               matches[i].mode,
+               matches[i].player1_name,
+               matches[i].player2_name,
+               matches[i].score1,
+               matches[i].score2,
+               matches[i].outcome);
+    }
 }

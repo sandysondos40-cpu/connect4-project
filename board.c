@@ -16,7 +16,7 @@ void reset_board(char board[][col]){
     initialize_board(board);
 }
 
-void display_board(const char board[][col]){
+void display_board(char board[][col]){
     const char *space = "                   \t             ";
 
     for(int i=0;i<col;i++){

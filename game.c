@@ -12,7 +12,7 @@
 
 Player players[1000];
 
-MatchRecord calculate_match_result(const char board[][col], int winner,
+MatchRecord calculate_match_result(char board[][col], int winner,
                                    const char *mode,
                                    const Player *player1,
                                    const Player *player2)
@@ -86,6 +86,107 @@ void exit_program()
     printf("\n");
     exit(0);
 }
+
+static Player find_or_create_player(const char *name)
+{
+    Player player;
+    memset(&player, 0, sizeof(player));
+
+    if (name != NULL)
+        snprintf(player.name, sizeof(player.name), "%s", name);
+
+    int index = find_player(players, player_count, player.name);
+    if (index != -1)
+        return players[index];
+
+    if (player_count < 1000) {
+        players[player_count] = player;
+        player_count++;
+    }
+    return player;
+}
+
+void continue_saved_game(GameState *game)
+{
+    if (game == NULL)
+        return;
+
+    Player player1 = find_or_create_player(game->player1_name);
+    Player player2;
+
+    if (strcmp(game->mode, "PvC") == 0)
+        player2 = find_or_create_player("computer");
+    else
+        player2 = find_or_create_player(game->player2_name);
+
+    int turn = game->turn;
+    if (turn != 1 && turn != 2)
+        turn = 1;
+
+    for (;;) {
+        display_board(game->board);
+
+        int column;
+        char piece = (turn == 1) ? 'X' : 'O';
+
+        if (strcmp(game->mode, "PvC") == 0 && turn == 2) {
+            column = computer_move(game->board);
+            printf("\nComputer chooses column %d.\n", column);
+        } else {
+            printf("\n%s (%c), choose a column:\n",
+                   turn == 1 ? player1.name : player2.name, piece);
+            column = get_column_input(col);
+        }
+
+        if (!drop_piece(game->board, column, piece)) {
+            if (strcmp(game->mode, "PvC") != 0 || turn == 1)
+                printf("That column is full. Choose another column.\n");
+            continue;
+        }
+
+        game->moveCount++;
+        game->currentPlayer = turn;
+        game->turn = turn;
+
+        if (check_winner(game->board, piece)) {
+            display_board(game->board);
+            int winner = turn;
+            game->gameOver = 1;
+            game->winner = winner;
+
+            MatchRecord match = calculate_match_result(game->board, winner,
+                                                       game->mode,
+                                                       &player1, &player2);
+            update_player_stats(players, &player_count, &match);
+            record_match(&match);
+            save_player_profiles(players, player_count);
+            display_game_over(player1.name, player2.name,
+                              match.score1, match.score2, winner);
+            return;
+        }
+
+        if (is_board_full(game->board) && check_draw(game->board)) {
+            display_board(game->board);
+            game->gameOver = 1;
+            game->winner = 0;
+
+            MatchRecord match = calculate_match_result(game->board, 0,
+                                                       game->mode,
+                                                       &player1, &player2);
+            update_player_stats(players, &player_count, &match);
+            record_match(&match);
+            save_player_profiles(players, player_count);
+            display_game_over(player1.name, player2.name,
+                              match.score1, match.score2, 0);
+            return;
+        }
+
+        switch_player(&turn);
+        game->turn = turn;
+        game->currentPlayer = turn;
+    }
+}
+
 void start_new_game(int option, Player *player1, Player *player2)
 {
     if (player1 == NULL || (option == 1 && player2 == NULL))

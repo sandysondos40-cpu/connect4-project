@@ -19,32 +19,45 @@ int main() {
 
     while (1) {
         choice = main_menu();
-        if (choice == 1) { //pvp
+        if (choice == 1) {       //pvp
             start_new_game(choice, &player1, &player2);
             continue;
         }
-        if (choice == 2) { //pvc
+        if (choice == 2) {       //pvc
             start_new_game(choice, &player1, &computer);
-            break;
+            continue;
         }
         if (choice == 3) {   // Load saved game
             int game_id;
             list_saved_games();
             printf("Enter saved game ID: ");
-            if (scanf("%d", &game_id) != 1 || validate_saved_game(game_id)!=1) {
+            if (scanf("%d", &game_id) != 1) {
                 clear_input_buffer();
-                printf(bold red"Sorry the ID is invalid it's maybe due to the file cannot be read, or the saved game data is corrupted/inconsistent or that id doesn't even exist"COLOR_RESET"\n");
+                printf(bold red "Invalid game ID." COLOR_RESET "\n");
                 continue;
             }
             clear_input_buffer();
             GameState saved_game;
             if (load_game(game_id, &saved_game)) {
-                
-                break;
+                continue_saved_game(&saved_game);
             }
             continue;
         }
         if (choice == 4) {   // Leaderboard & history
+            printf(blue "\n========================================\n"
+                    red "       LEADERBOARD & MATCH HISTORY\n" blue
+                   "========================================\n\n"
+                  yellow "1. Top Players Leaderboard by highest score record\n"
+                   "2. Search Player\n"
+                   "3. Highest Score Record\n"
+                   "4. Recent Matches\n"
+                   "5. Filter Matches by Date\n"
+                   "6. Return to Main Menu\n\n" red
+                   "========================================\n" blue
+                   "Choose an option:" COLOR_RESET "\n");
+
+            int leaderboard_choice = get_menu_choice(1, 6);
+            leader_board_options(leaderboard_choice);
             
             continue;
         }

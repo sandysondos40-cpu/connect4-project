@@ -28,9 +28,10 @@ typedef struct
 } GameState;
 void rules();
 int main_menu();
-void exit_program(void);
+void exit_program();
 void start_new_game(int option, Player *player1, Player *player2);
-MatchRecord calculate_match_result(const char board[][col], int winner,
+void continue_saved_game(GameState *game);
+MatchRecord calculate_match_result(char board[][col], int winner,
                                    const char *mode,
                                    const Player *player1,
                                    const Player *player2);

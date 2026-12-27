@@ -19,12 +19,11 @@ void start_pvp(Player *player1, Player *player2)
 
     for (;;) {
         display_board(board);
+        char piece = (turn == 1) ? 'X' : 'O';
         printf("\n%s (%c), choose a column:\n",
-               turn == 1 ? player1->name : player2->name,
-               turn == 1 ? 'X' : 'O');
+               turn == 1 ? player1->name : player2->name, piece);
 
         int column = get_column_input(col);
-        char piece = (turn == 1) ? 'X' : 'O';
         if (!drop_piece(board, column, piece)) {
             printf("That column is full. Choose another column.\n");
             continue;
@@ -40,7 +39,7 @@ void start_pvp(Player *player1, Player *player2)
                               match.score1, match.score2, turn);
             return;
         }
-        if (check_draw(board)) {
+        if (is_board_full(board) && check_draw(board)) {
             display_board(board);
             MatchRecord match = calculate_match_result(board, 0, "PvP", player1, player2);
             update_player_stats(players, &player_count, &match);
@@ -95,7 +94,7 @@ void start_pvc(Player *player1, Player *player2)
                               match.score1, match.score2, turn);
             return;
         }
-        if (check_draw(board)) {
+        if (is_board_full(board) && check_draw(board)) {
             display_board(board);
             MatchRecord match = calculate_match_result(board, 0, "PvC", player1, player2);
             update_player_stats(players, &player_count, &match);

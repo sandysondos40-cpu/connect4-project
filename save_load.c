@@ -1,4 +1,5 @@
 #include "save_load.h"
+#include "board.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -420,22 +421,15 @@ printf("Error deleting saved game.\n");
 }
 
 int is_game_finished(const GameState *game)
-{int count= 0;
-if (game == NULL)
-    {
+{
+    if (game == NULL)
         return 0;
-    }
-for (int i = 0; i < ROWS; i++)
-    {
-        for (int j = 0; j < COLS; j++)
-        {
-            if (game->board[i][j] == 'X' || game->board[i][j] == 'O')
-                count++;
-        }
-    }
-if(count == ROWS * COLS)
-    {
-        return 1; // Game is finished (board is full)
-    }
-return 0;
+    char board[row][col];
+    memcpy(board, game->board, sizeof(board));
+    if (check_winner(board, 'X') ||
+        check_winner(board, 'O'))
+        return 1;
+    if (is_board_full(board))
+        return 1;
+    return 0;
 }
