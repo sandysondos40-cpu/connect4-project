@@ -76,5 +76,4 @@ int main() {
             exit_program();
         }
     }
-    return 0;
 }
