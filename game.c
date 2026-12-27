@@ -12,7 +12,7 @@
 
 Player players[1000];
 
-MatchRecord calculate_match_result(char board[][col], int winner,
+MatchRecord calculate_match_result(char board[][col], int game_id,
                                    const char *mode,
                                    const Player *player1,
                                    const Player *player2)
@@ -21,7 +21,7 @@ MatchRecord calculate_match_result(char board[][col], int winner,
     time_t now = time(NULL);
     struct tm *local = localtime(&now);
 
-    match.game_id = generate_game_id();
+    match.game_id = game_id;
     strftime(match.date, sizeof(match.date), "%Y-%m-%d %H:%M:%S", local);
     snprintf(match.mode, sizeof(match.mode), "%s", mode);
     snprintf(match.player1_name, sizeof(match.player1_name), "%s", player1->name);
@@ -29,9 +29,9 @@ MatchRecord calculate_match_result(char board[][col], int winner,
     match.score1 = calculate_score(board, 'X');
     match.score2 = calculate_score(board, 'O');
 
-    if (winner == 1)
+    if (match.score1 > match.score2)
         snprintf(match.outcome, sizeof(match.outcome), "%s", "Player 1 Wins");
-    else if (winner == 2)
+    else if (match.score2 > match.score1)
         snprintf(match.outcome, sizeof(match.outcome), "%s", "Player 2 Wins");
     else
         snprintf(match.outcome, sizeof(match.outcome), "%s", "Draw");
@@ -64,7 +64,9 @@ void rules() { //this prints the rules and fullfills how to play option
     printf(" - Player 1 plays as " bold mint "X" COLOR_RESET " | Player 2 (or computer) plays as " bold magenta "O" COLOR_RESET ".\n");
     printf(" - First to connect 4 in a row (horizontal, vertical,\n");
     printf("   or diagonal) wins the match.\n");
-    printf(" - If the board fills up with no winner, it's a draw.\n\n");
+    printf(" - The match continues until all 42 cells are filled.\n");
+    printf(" - 4, 5, or 6 connected pieces add 100, 150, or 200 points.\n");
+    printf(" - The player with the higher total score wins; ties are draws.\n\n");
     printf(bold yellow "SCORING SYSTEM:\n" COLOR_RESET);
     printf(" - " bold mint "Win" COLOR_RESET "  : +3 points (added to your leaderboard stats)\n");
     printf(" - " bold yellow "Draw" COLOR_RESET " : +1 point each\n");
@@ -123,6 +125,9 @@ void continue_saved_game(GameState *game)
     if (turn != 1 && turn != 2)
         turn = 1;
 
+    printf("\n========== CONNECT 4 ==========\n");
+    printf("Game ID: %d | Mode: %s\n", game->game_id, game->mode);
+
     for (;;) {
         display_board(game->board);
 
@@ -147,37 +152,30 @@ void continue_saved_game(GameState *game)
         game->moveCount++;
         game->currentPlayer = turn;
         game->turn = turn;
+        game->scorePlayer1 = calculate_score(game->board, 'X');
+        game->scorePlayer2 = calculate_score(game->board, 'O');
+        printf("Game ID: %d | %s: %d | %s: %d\n",
+               game->game_id,
+               player1.name,
+               game->scorePlayer1,
+               player2.name,
+               game->scorePlayer2);
 
-        if (check_winner(game->board, piece)) {
+        if (is_board_full(game->board)) {
             display_board(game->board);
-            int winner = turn;
             game->gameOver = 1;
-            game->winner = winner;
 
-            MatchRecord match = calculate_match_result(game->board, winner,
+            MatchRecord match = calculate_match_result(game->board, game->game_id,
                                                        game->mode,
                                                        &player1, &player2);
+            int winner = (match.score1 > match.score2) ? 1 :
+                         (match.score2 > match.score1) ? 2 : 0;
+            game->winner = winner;
             update_player_stats(players, &player_count, &match);
             record_match(&match);
             save_player_profiles(players, player_count);
             display_game_over(player1.name, player2.name,
                               match.score1, match.score2, winner);
-            return;
-        }
-
-        if (is_board_full(game->board) && check_draw(game->board)) {
-            display_board(game->board);
-            game->gameOver = 1;
-            game->winner = 0;
-
-            MatchRecord match = calculate_match_result(game->board, 0,
-                                                       game->mode,
-                                                       &player1, &player2);
-            update_player_stats(players, &player_count, &match);
-            record_match(&match);
-            save_player_profiles(players, player_count);
-            display_game_over(player1.name, player2.name,
-                              match.score1, match.score2, 0);
             return;
         }
 

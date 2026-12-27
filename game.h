@@ -31,7 +31,7 @@ int main_menu();
 void exit_program();
 void start_new_game(int option, Player *player1, Player *player2);
 void continue_saved_game(GameState *game);
-MatchRecord calculate_match_result(char board[][col], int winner,
+MatchRecord calculate_match_result(char board[][col], int game_id,
                                    const char *mode,
                                    const Player *player1,
                                    const Player *player2);

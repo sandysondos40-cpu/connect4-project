@@ -16,6 +16,10 @@ void start_pvp(Player *player1, Player *player2)
     char board[row][col];
     initialize_board(board);
     int turn = 1;
+    int game_id = generate_game_id();
+    printf("\n========== CONNECT 4 ==========\n");
+    printf("Game ID: %d | Mode: PvP\n", game_id);
+    printf("%s: 0 | %s: 0\n", player1->name, player2->name);
 
     for (;;) {
         display_board(board);
@@ -29,24 +33,21 @@ void start_pvp(Player *player1, Player *player2)
             continue;
         }
 
-        if (check_winner(board, piece)) {
+        int score1 = calculate_score(board, 'X');
+        int score2 = calculate_score(board, 'O');
+        printf("Game ID: %d | %s: %d | %s: %d\n",
+               game_id, player1->name, score1, player2->name, score2);
+
+        if (is_board_full(board)) {
             display_board(board);
-            MatchRecord match = calculate_match_result(board, turn, "PvP", player1, player2);
+            MatchRecord match = calculate_match_result(board, game_id, "PvP", player1, player2);
             update_player_stats(players, &player_count, &match);
             record_match(&match);
             save_player_profiles(players, player_count);
+            int winner = (match.score1 > match.score2) ? 1 :
+                         (match.score2 > match.score1) ? 2 : 0;
             display_game_over(player1->name, player2->name,
-                              match.score1, match.score2, turn);
-            return;
-        }
-        if (is_board_full(board) && check_draw(board)) {
-            display_board(board);
-            MatchRecord match = calculate_match_result(board, 0, "PvP", player1, player2);
-            update_player_stats(players, &player_count, &match);
-            record_match(&match);
-            save_player_profiles(players, player_count);
-            display_game_over(player1->name, player2->name,
-                              match.score1, match.score2, 0);
+                              match.score1, match.score2, winner);
             return;
         }
 
@@ -66,6 +67,10 @@ void start_pvc(Player *player1, Player *player2)
     char board[row][col];
     initialize_board(board);
     int turn = 1;
+    int game_id = generate_game_id();
+    printf("\n========== CONNECT 4 ==========\n");
+    printf("Game ID: %d | Mode: PvC\n", game_id);
+    printf("%s: 0 | Computer: 0\n", player1->name);
 
     for (;;) {
         display_board(board);
@@ -84,24 +89,21 @@ void start_pvc(Player *player1, Player *player2)
             continue;
         }
 
-        if (check_winner(board, piece)) {
+        int score1 = calculate_score(board, 'X');
+        int score2 = calculate_score(board, 'O');
+        printf("Game ID: %d | %s: %d | Computer: %d\n",
+               game_id, player1->name, score1, score2);
+
+        if (is_board_full(board)) {
             display_board(board);
-            MatchRecord match = calculate_match_result(board, turn, "PvC", player1, player2);
+            MatchRecord match = calculate_match_result(board, game_id, "PvC", player1, player2);
             update_player_stats(players, &player_count, &match);
             record_match(&match);
             save_player_profiles(players, player_count);
+            int winner = (match.score1 > match.score2) ? 1 :
+                         (match.score2 > match.score1) ? 2 : 0;
             display_game_over(player1->name, player2->name,
-                              match.score1, match.score2, turn);
-            return;
-        }
-        if (is_board_full(board) && check_draw(board)) {
-            display_board(board);
-            MatchRecord match = calculate_match_result(board, 0, "PvC", player1, player2);
-            update_player_stats(players, &player_count, &match);
-            record_match(&match);
-            save_player_profiles(players, player_count);
-            display_game_over(player1->name, player2->name,
-                              match.score1, match.score2, 0);
+                              match.score1, match.score2, winner);
             return;
         }
 
