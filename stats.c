@@ -4,27 +4,44 @@
 #include <ctype.h>
 #include "stats.h"
 #include "game.h"
-void initialize_player(Player *z){
+#include "colors.h"
+#include "input.h"
+Player computer = {"computer", 0, 0, 0, 0, 0, 0};
+void initialize_player(Player *z, int *count){
 if (z == NULL) {
     return;
 }
-printf("Enter player name: ");
-if (fgets(z->name, sizeof(z->name), stdin) != NULL) {
-    z->name[strcspn(z->name, "\n")] = '\0';
+
+if (count == NULL) {
+    return;
 }
-printf("Enter age: ");
-while (scanf("%d", &z->age) != 1) {
-    printf("Invalid age. Enter an integer: ");
-    int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF) {}
+if (strcmp(z->name, "computer") != 0) {
+    get_player_name(z->name, sizeof(z->name));
+    int index = find_player(players, *count, z->name);
+    if (index != -1) {
+        *z = players[index];
+        printf(bold softorange "Welcome back %s - your saved stats are loaded." COLOR_RESET "\n", z->name);
+        display_player_stats(z);
+        return;
+    }
+
+    printf("Enter age: ");
+    while (scanf("%d", &z->age) != 1 || z->age < 1 || z->age > 120) {
+        printf("Invalid age. Enter an integer age [1-120]: ");
+        clear_input_buffer();
+    }
+    clear_input_buffer();
+    z->matches_played = 0;
+    z->wins = 0;
+    z->losses = 0;
+    z->draws = 0;
+    z->highest_score = 0;
+
+    if (*count < 1000) {
+        players[*count] = *z;
+        (*count)++;
+    }
 }
-int ch;
-while ((ch = getchar()) != '\n' && ch != EOF) {}
-z->matches_played = 0;
-z->wins = 0;
-z->losses = 0;
-z->draws = 0;
-z->highest_score = 0;
 }
 void save_player_profiles(Player players[], int n){
 FILE *fws = fopen("player_profiles.txt", "w");
@@ -59,7 +76,19 @@ while (count < max && fscanf(frs, "%79[^|] | %d | %d | %d | %d | %d | %d",
         &players[count].losses,
         &players[count].draws,
         &players[count].highest_score) == 7) {
-        players[count].name[strcspn(players[count].name, "\n")] = '\0';
+    char *start = players[count].name;
+    while (*start == ' ' || *start == '\t')
+        start++;
+    if (start != players[count].name)
+        memmove(players[count].name, start, strlen(start) + 1);
+    size_t name_length = strlen(players[count].name);
+    while (name_length > 0 &&
+           (players[count].name[name_length - 1] == ' ' ||
+            players[count].name[name_length - 1] == '\t' ||
+            players[count].name[name_length - 1] == '\r' ||
+            players[count].name[name_length - 1] == '\n')) {
+        players[count].name[--name_length] = '\0';
+    }
         count++;
     }
     fclose(frs);

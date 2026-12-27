@@ -15,6 +15,7 @@ typedef struct
     int draws;
     int highest_score;
 } Player;
+extern Player computer;
 typedef struct
 {
     int game_id;
@@ -26,7 +27,7 @@ typedef struct
     int score2;
     char outcome[20];
 } MatchRecord;
-void initialize_player(Player *z);
+void initialize_player(Player *z, int *count);
 int load_player_profiles(Player players[], int max);
 void save_player_profiles(Player players[], int n);
 int find_player(Player players[], int n, const char name[]);

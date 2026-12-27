@@ -9,7 +9,7 @@ int main()
 {
     char board[row][col];
 
-    initialize_board(board);
+    reset_board(board);
 
     printf("Before dropping:\n");
     display_board(board);

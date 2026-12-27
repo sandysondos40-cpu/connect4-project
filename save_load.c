@@ -9,6 +9,57 @@
 #endif
 #define SAVE_FOLDER "saves"
 #define MAX_GENERATED_IDS 999999
+static void make_filename(int id, char filename[]);
+static int read_line(FILE *fs, char *buffer, size_t size);
+static int read_field(FILE *fs, const char *label, char *value, size_t size);
+static int parse_integer(const char *text, int *value);
+
+static int read_line(FILE *fs, char *buffer, size_t size)
+{
+    if (fs == NULL || buffer == NULL || size == 0)
+        return 0;
+    if (fgets(buffer, (int)size, fs) == NULL)
+        return 0;
+    buffer[strcspn(buffer, "\r\n")] = '\0';
+    return 1;
+}
+
+static int read_field(FILE *fs, const char *label, char *value, size_t size)
+{
+    char line[256];
+    size_t label_length;
+
+    if (!read_line(fs, line, sizeof(line)))
+        return 0;
+    label_length = strlen(label);
+    if (strncmp(line, label, label_length) != 0)
+        return 0;
+
+    const char *field_value = line + label_length;
+    while (*field_value == ' ' || *field_value == '\t')
+        field_value++;
+    snprintf(value, size, "%s", field_value);
+    return 1;
+}
+
+static int parse_integer(const char *text, int *value)
+{
+    char *end;
+    long parsed;
+
+    if (text == NULL || value == NULL)
+        return 0;
+    parsed = strtol(text, &end, 10);
+    if (end == text)
+        return 0;
+    while (*end == ' ' || *end == '\t')
+        end++;
+    if (*end != '\0')
+        return 0;
+    *value = (int)parsed;
+    return 1;
+}
+
 static int read_saved_file(int id, GameState *game)
 {
     char saved_games[100];
@@ -220,27 +271,31 @@ for (int i = 0; i < ROWS; i++)
 }
 int load_game(int game_id, GameState *game) // Function to load a saved game state from a file
 {
-if (game == NULL){
-        return 0;}
-GameState wanted;
-if (wanted.game_id != game_id)
-    {
-        printf("Error: Game ID mismatch.\n");
+    if (game == NULL) {
         return 0;
     }
-if (!validate_saved_game(game_id))
-    {
+    if (!validate_saved_game(game_id)) {
         printf("Error: Saved game is corrupted.\n");
         return 0;
     }
-if (is_game_finished(&wanted))
-    {
+
+    GameState wanted;
+    if (!read_saved_file(game_id, &wanted)) {
+        printf("Error: Could not read saved game.\n");
+        return 0;
+    }
+    if (wanted.game_id != game_id) {
+        printf("Error: Game ID mismatch.\n");
+        return 0;
+    }
+    if (is_game_finished(&wanted)) {
         printf("Error: This game has already finished.\n");
         return 0;
     }
-*game = wanted;
-printf("Game loaded successfully!\n");
-printf("Game ID: %d\n", game->game_id);
+
+    *game = wanted;
+    printf("Game loaded successfully!\n");
+    printf("Game ID: %d\n", game->game_id);
     return 1;
 }
 void list_saved_games(void)

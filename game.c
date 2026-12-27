@@ -5,6 +5,40 @@
 #include <windows.h>
 #include <string.h>
 #include "stats.h"
+#include "board.h"
+#include "save_load.h"
+#include <time.h>
+#include "modes.h"
+
+Player players[1000];
+
+MatchRecord calculate_match_result(const char board[][col], int winner,
+                                   const char *mode,
+                                   const Player *player1,
+                                   const Player *player2)
+{
+    MatchRecord match;
+    time_t now = time(NULL);
+    struct tm *local = localtime(&now);
+
+    match.game_id = generate_game_id();
+    strftime(match.date, sizeof(match.date), "%Y-%m-%d %H:%M:%S", local);
+    snprintf(match.mode, sizeof(match.mode), "%s", mode);
+    snprintf(match.player1_name, sizeof(match.player1_name), "%s", player1->name);
+    snprintf(match.player2_name, sizeof(match.player2_name), "%s", player2->name);
+    match.score1 = calculate_score(board, 'X');
+    match.score2 = calculate_score(board, 'O');
+
+    if (winner == 1)
+        snprintf(match.outcome, sizeof(match.outcome), "%s", "Player 1 Wins");
+    else if (winner == 2)
+        snprintf(match.outcome, sizeof(match.outcome), "%s", "Player 2 Wins");
+    else
+        snprintf(match.outcome, sizeof(match.outcome), "%s", "Draw");
+
+    return match;
+}
+
 int main_menu(void){ //this makes a menu interface with 6 options for the user 
 printf(bold red "\t\t\t  ==================================================\n");
 printf( bold red "\t\t\t\t   CONNECT 4 - TOURNAMENT EDITION" COLOR_RESET "\n");
@@ -52,17 +86,25 @@ void exit_program()
     printf("\n");
     exit(0);
 }
-void initialize_game(int option, Player *player1, Player *player2){
-    if (player1 == NULL || (option == 1 && player2 == NULL)) {
+void start_new_game(int option, Player *player1, Player *player2)
+{
+    if (player1 == NULL || (option == 1 && player2 == NULL))
+    {
+        printf(bold red "Something went wrong! please try to rerun the game later" COLOR_RESET "\n");
+        exit_program();
         return;
     }
 
-    if (option == 1) {
-        initialize_player(player1);
-        initialize_player(player2);
-    } else if (option == 2) {
-        initialize_player(player1);
-        memset(player2, 0, sizeof(*player2));
-        snprintf(player2->name, sizeof(player2->name), "Computer");
+    if (option == 1)
+    {
+        start_pvp(player1, player2);
+    }
+    else if (option == 2)
+    {   
+        start_pvc(player1, player2);
+    }
+    else
+    {
+        return;
     }
 }

@@ -11,6 +11,11 @@ void initialize_board(char board[][col]){
 
     }
 }
+
+void reset_board(char board[][col]){
+    initialize_board(board);
+}
+
 void display_board(const char board[][col]){
     const char *space = "                   \t             ";
 
@@ -37,14 +42,6 @@ void display_board(const char board[][col]){
     }
     printf("%s" softorange "+---+---+---+---+---+---+---+" COLOR_RESET "\n", space);
     
-}
-
-void reset_board(char board[][col]){
-  for (int i = 0; i < row; i++){
-    for (int j = 0; j < col; j++){
-      board[i][j] = ' ';
-    }
-  }
 }
 
 int is_column_full(char board[][col], int column){
@@ -155,4 +152,40 @@ int check_diagonal_left(char board[][col], char piece){
   }
 
   return max_count;
+}
+
+int check_diagonal(char board[][col], char piece){
+  return check_diagonal_right(board, piece) >= 4 ||
+         check_diagonal_left(board, piece) >= 4;
+}
+
+int check_winner(char board[][col], char piece){
+  for (int r = 0; r < row; r++){
+    if (check_horizontal(board, r, piece) >= 4)
+      return 1;
+  }
+  for (int c = 0; c < col; c++){
+    if (check_vertical(board, c, piece) >= 4)
+      return 1;
+  }
+  return check_diagonal(board, piece);
+}
+
+int check_draw(char board[][col]){
+  if (!is_board_full(board))
+    return 0;
+  return !check_winner(board, 'X') && !check_winner(board, 'O');
+}
+
+void display_game_over(const char *player1_name, const char *player2_name,
+                       int score1, int score2, int winner){
+  printf("\n========== MATCH RESULT ==========\n");
+  printf("%s: %d | %s: %d\n",
+         player1_name, score1, player2_name, score2);
+  if (winner == 1)
+    printf("Winner: %s\n", player1_name);
+  else if (winner == 2)
+    printf("Winner: %s\n", player2_name);
+  else
+    printf("Outcome: Draw\n");
 }
