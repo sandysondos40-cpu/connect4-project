@@ -120,27 +120,35 @@ void start_pvp(Player *player1, Player *player2)
             save_game_silently(&game);
             break;
 
-        case UNDO:
-            undo_move(&game);
-            turn = get_last_undo_player();
-            game.turn = turn;
-            game.currentPlayer = turn;
-            display_game_screen("PvP", game.game_id,
-                                player1->name, player2->name,
-                                game.scorePlayer1, game.scorePlayer2, turn,
-                                game.board);
-            continue;
+            case UNDO:
+                undo_move(&game);
 
-        case REDO:
-            redo_move(&game);
-            turn = get_last_redo_player() == 1 ? 2 : 1;
-            game.turn = turn;
-            game.currentPlayer = turn;
-            display_game_screen("PvP", game.game_id,
-                                player1->name, player2->name,
-                                game.scorePlayer1, game.scorePlayer2, turn,
-                                game.board);
-            continue;
+                turn = game.turn;
+                game.currentPlayer = turn;
+
+                game.scorePlayer1 = calculate_score(game.board, 'X');
+                game.scorePlayer2 = calculate_score(game.board, 'O');
+
+                display_game_screen("PvP", game.game_id,
+                                    player1->name, player2->name,
+                                    game.scorePlayer1, game.scorePlayer2,
+                                    turn, game.board);
+                continue;
+
+            case REDO:
+                redo_move(&game);
+
+                turn = game.turn;
+                game.currentPlayer = turn;
+
+                game.scorePlayer1 = calculate_score(game.board, 'X');
+                game.scorePlayer2 = calculate_score(game.board, 'O');
+
+                display_game_screen("PvP", game.game_id,
+                                    player1->name, player2->name,
+                                    game.scorePlayer1, game.scorePlayer2,
+                                    turn, game.board);
+                continue;
 
         case RESTART:
             restart_game(&game);
@@ -229,33 +237,51 @@ void start_pvc(Player *player1, Player *player2)
         break;
 
         case UNDO:
-            undo_move(&game);
-            if (game.moveCount > 1 && is_undo_available())
+            if (is_undo_available()) {
+                // Undo the last move
                 undo_move(&game);
-            turn = 1;
-            game.turn = 1;
-            game.currentPlayer = 1;
+
+                // If the restored state is after the computer's move,
+                // undo one more move to return to the player's turn.
+                if (game.turn == 2 && is_undo_available()) {
+                    undo_move(&game);
+                }
+            }
+
+            turn = game.turn;
+            game.currentPlayer = turn;
+
             game.scorePlayer1 = calculate_score(game.board, 'X');
             game.scorePlayer2 = calculate_score(game.board, 'O');
+
             display_game_screen("PvC", game.game_id,
                                 player1->name, "Computer",
-                                game.scorePlayer1, game.scorePlayer2, turn,
-                                game.board);
+                                game.scorePlayer1, game.scorePlayer2,
+                                turn, game.board);
             continue;
 
         case REDO:
-            redo_move(&game);
-            if (is_redo_available())
+            if (is_redo_available()) {
+                // Redo the player's move
                 redo_move(&game);
-            turn = 1;
-            game.turn = 1;
-            game.currentPlayer = 1;
+
+                // If it is now the computer's turn,
+                // redo the computer's move too.
+                if (game.turn == 2 && is_redo_available()) {
+                    redo_move(&game);
+                }
+            }
+
+            turn = game.turn;
+            game.currentPlayer = turn;
+
             game.scorePlayer1 = calculate_score(game.board, 'X');
             game.scorePlayer2 = calculate_score(game.board, 'O');
+
             display_game_screen("PvC", game.game_id,
                                 player1->name, "Computer",
-                                game.scorePlayer1, game.scorePlayer2, turn,
-                                game.board);
+                                game.scorePlayer1, game.scorePlayer2,
+                                turn, game.board);
             continue;
 
         case RESTART:

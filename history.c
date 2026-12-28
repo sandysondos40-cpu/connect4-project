@@ -53,39 +53,55 @@ void save_move_history(GameState *Game){
     push_undo(Game);
     clear_redo_history();}
 
-void undo_move(GameState *Game){
-    if (Game == NULL || !is_undo_available())    return;
-    if (redoCheck == max_history - 1)            return;
-    int undone_player = undoStack[undoCheck].currentPlayer;
-    if (undone_player != 1 && undone_player != 2)
-        undone_player = Game->turn;
-    lastUndoPlayer = undone_player;
+void undo_move(GameState *Game)
+{
+    if (Game == NULL || !is_undo_available())
+        return;
+    if (redoCheck == max_history - 1)
+        return;
+    // Save the current state so it can be restored by Redo
     redoCheck++;
     redoStack[redoCheck] = *Game;
-    redoOwner[redoCheck] = undone_player;
+    // Restore the previous state exactly as it was
     undoCheck--;
-    *Game = undoStack[undoCheck];}
+    *Game = undoStack[undoCheck];
+}
 
-void redo_move(GameState *Game){
-    if (Game == NULL || !is_redo_available())    return;
-    if (undoCheck == max_history - 1)            return;
-    lastRedoPlayer = redoOwner[redoCheck];
+void redo_move(GameState *Game)
+{
+    if (Game == NULL || !is_redo_available())
+        return;
+    if (undoCheck == max_history - 1)
+        return;
+    // Restore the state that was undone
     undoCheck++;
-    undoStack[undoCheck] = redoStack[redoCheck];
     *Game = redoStack[redoCheck];
-    Game->turn = lastRedoPlayer == 1 ? 2 : 1;
-    Game->currentPlayer = Game->turn;
-    redoCheck--;}
+    undoStack[undoCheck] = *Game;
+    redoCheck--;
+}
 
-void restart_game(GameState *Game){
-    if (Game == NULL) return;
+void restart_game(GameState *Game)
+{
+    if (Game == NULL)
+        return;
+
     reset_board(Game->board);
+
     Game->currentPlayer = 1;
+    Game->turn = 1;
+
+    Game->scorePlayer1 = 0;
+    Game->scorePlayer2 = 0;
+
     Game->player1Score = 0;
     Game->player2Score = 0;
+
     Game->moveCount = 0;
     Game->gameOver = 0;
     Game->winner = 0;
+
     undoCheck = -1;
     redoCheck = -1;
-    save_move_history(Game);}
+
+    save_move_history(Game);
+}

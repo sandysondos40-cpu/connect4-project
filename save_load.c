@@ -73,10 +73,12 @@ static int read_saved_file(int id, GameState *game)
     if (fs == NULL)
         return 0;
     // Read Game ID
+    memset(game, 0, sizeof(GameState));
     if (!read_field(fs, "GAME_ID:", value,
                     sizeof(value)) ||
         !parse_integer(value, &game->game_id))
     {
+      
         fclose(fs);
         return 0;
     }
@@ -177,6 +179,22 @@ static int read_saved_file(int id, GameState *game)
             return 0;
         }
     }
+
+    int countX = 0;
+    int countO = 0;
+
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+            if (game->board[i][j] == 'X')
+                countX++;
+            else if (game->board[i][j] == 'O')
+                countO++;
+        }
+    }
+
+    game->moveCount = countX + countO;
+    game->currentPlayer = game->turn;
+
     fclose(fs);
 
     return 1;
