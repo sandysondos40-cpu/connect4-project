@@ -17,8 +17,9 @@ void reset_board(char board[][col]){
 }
 
 void display_board(char board[][col]){
-    const char *space = "      ";
+    const char *space = "                         ";
 
+    printf("\n");
     for(int i=0;i<col;i++){
         if(i == 0){
             printf("%s", space);
@@ -41,7 +42,7 @@ void display_board(char board[][col]){
         printf("\n" COLOR_RESET );
     }
     printf("%s" softorange "+---+---+---+---+---+---+---+" COLOR_RESET "\n", space);
-    
+    printf("\n");
 }
 
 int is_column_full(char board[][col], int column){

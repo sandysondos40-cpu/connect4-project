@@ -9,6 +9,33 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+static void print_control_line(void)
+{
+    const char *line =
+        "[1-7] Drop | [U] Undo | [R] Redo | [N] Restart | [S] Save | [Q] Quit";
+    int width = 80;
+#ifdef _WIN32
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    if (GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info))
+        width = info.srWindow.Right - info.srWindow.Left + 1;
+#endif
+    int indent = (width - (int)strlen(line)) / 2;
+    if (indent < 0)
+        indent = 0;
+
+    for (int i = 0; i < indent; i++)
+        putchar(' ');
+    printf(bright_green "[1-7] Drop" COLOR_RESET
+           " | " bright_cyan "[U] Undo" COLOR_RESET
+           " | " bright_cyan "[R] Redo" COLOR_RESET
+           " | " bright_cyan "[N] Restart" COLOR_RESET
+           " | " bright_green "[S] Save" COLOR_RESET
+           " | " bright_red "[Q] Quit" COLOR_RESET "\n");
+}
 void display_game_screen(const char *mode, int game_id,
                          const char *name1, const char *name2,
                          int score1, int score2, int turn,
@@ -20,10 +47,11 @@ void display_game_screen(const char *mode, int game_id,
     printf("-------------------------------------------------------------\n");
     printf(blue "Player 1 (X): %-28s" COLOR_RESET " Score: %d\n", name1, score1);
     printf(blue "Player 2 (O): %-28s" COLOR_RESET " Score: %d\n", name2, score2);
-    printf(yellow "\nCurrent Turn: %s [%c]\n\n" COLOR_RESET,
+    printf("-------------------------------------------------------------\n");
+    printf("                         " yellow "Current Turn: %s [%c]\n" COLOR_RESET,
            turn == 1 ? name1 : name2, turn == 1 ? 'X' : 'O');
     display_board(board);
-    printf(bright_green "[1-7] Drop | [U] Undo | [R] Redo | [N] Restart | [S] Save | [Q] Quit\n" COLOR_RESET);
+    print_control_line();
 }
 
 void display_finished_game_screen(const char *mode, int game_id,
@@ -71,7 +99,7 @@ void start_pvp(Player *player1, Player *player2)
     int turn = 1;
     for (;;) {
         char piece = (turn == 1) ? 'X' : 'O';
-        printf("               " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n",
+        printf("                         " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n",
                turn == 1 ? player1->name : player2->name, piece);
         int column = 0;
         GameCommand command = get_game_command(&column);
@@ -188,7 +216,7 @@ void start_pvc(Player *player1, Player *player2)
         int piece_dropped = 0;
         char piece = (turn == 1) ? 'X' : 'O';
         if (turn == 1) {
-            printf("               " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n", player1->name, piece);
+            printf("                         " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n", player1->name, piece);
             column = 0;
             GameCommand command = get_game_command(&column);
         switch (command) {
@@ -253,7 +281,7 @@ void start_pvc(Player *player1, Player *player2)
 }
         } else {
             column = computer_move(game.board);
-            printf("               " magenta "Computer chooses column %d." COLOR_RESET "\n", column);
+            printf("                         " magenta "Computer chooses column %d." COLOR_RESET "\n", column);
         }
 
         if (!piece_dropped && !drop_piece(game.board, column, piece)) {

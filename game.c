@@ -139,9 +139,9 @@ void continue_saved_game(GameState *game)
 
         if (strcmp(game->mode, "PvC") == 0 && turn == 2) {
             column = computer_move(game->board);
-            printf("               " magenta "Computer chooses column %d." COLOR_RESET "\n", column);
+            printf("                         " magenta "Computer chooses column %d." COLOR_RESET "\n", column);
         } else {
-            printf("               " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n",
+            printf("                         " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n",
                    turn == 1 ? player1.name : player2.name, piece);
             column = 0;
             GameCommand command = get_game_command(&column);
