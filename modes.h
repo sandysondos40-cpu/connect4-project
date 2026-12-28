@@ -12,5 +12,9 @@ void display_game_screen(const char *mode, int game_id,
                          const char *name1, const char *name2,
                          int score1, int score2, int turn,
                          char board[row][col]);
+void display_finished_game_screen(const char *mode, int game_id,
+                                   const char *name1, const char *name2,
+                                   int score1, int score2,
+                                   char board[row][col]);
 
 #endif

@@ -13,4 +13,5 @@ int find_saved_game(int game_id);
 int validate_saved_game(int game_id);
 int delete_saved_game(int game_id);
 int is_game_finished(const GameState *game);
+int preview_finished_saved_game(int game_id);
 #endif

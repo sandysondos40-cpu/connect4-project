@@ -25,6 +25,27 @@ void display_game_screen(const char *mode, int game_id,
     display_board(board);
     printf(bright_green "[1-7] Drop | [U] Undo | [R] Redo | [N] Restart | [S] Save | [Q] Quit\n" COLOR_RESET);
 }
+
+void display_finished_game_screen(const char *mode, int game_id,
+                                   const char *name1, const char *name2,
+                                   int score1, int score2,
+                                   char board[row][col])
+{
+    printf("\033[H\033[J");
+    printf(bold_white "CONNECT 4  |  Game ID: #%d  |  Mode: %s\n" COLOR_RESET,
+           game_id, mode);
+    printf("-------------------------------------------------------------\n");
+    printf(blue "Player 1 (X): %-28s" COLOR_RESET " Score: %d\n", name1, score1);
+    printf(blue "Player 2 (O): %-28s" COLOR_RESET " Score: %d\n", name2, score2);
+    display_board(board);
+
+    if (score1 > score2)
+        printf(bright_green "\nGAME OVER! %s Wins!\n" COLOR_RESET, name1);
+    else if (score2 > score1)
+        printf(bright_green "\nGAME OVER! %s Wins!\n" COLOR_RESET, name2);
+    else
+        printf(bright_yellow "\nGAME OVER! It's a Draw!\n" COLOR_RESET);
+}
 void start_pvp(Player *player1, Player *player2)
 {
     initialize_player(player1, &player_count);

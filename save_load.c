@@ -1,6 +1,7 @@
 #include "save_load.h"
 #include "board.h"
 #include "colors.h"
+#include "modes.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -326,6 +327,39 @@ int load_game(int game_id, GameState *game) // Function to load a saved game sta
     printf(cyan "Game ID: %d" COLOR_RESET "\n", game->game_id);
     return 1;
 }
+
+int preview_finished_saved_game(int game_id)
+{
+    if (game_id < 1000 || game_id > MAX_GENERATED_IDS ||
+        !find_saved_game(game_id))
+        return 0;
+
+    if (!validate_saved_game(game_id))
+        return 0;
+
+    GameState finished;
+    if (!read_saved_file(game_id, &finished) ||
+        finished.game_id != game_id ||
+        !is_game_finished(&finished))
+        return 0;
+
+    display_finished_game_screen(finished.mode, finished.game_id,
+                                 finished.player1_name,
+                                 finished.player2_name,
+                                 finished.scorePlayer1,
+                                 finished.scorePlayer2,
+                                 finished.board);
+    printf(bright_yellow "\nError: This game has already finished." COLOR_RESET "\n");
+    printf(bright_cyan "Press Enter to return to the main menu..." COLOR_RESET);
+
+    for (;;) {
+        int ch = getchar();
+        if (ch == '\n' || ch == EOF)
+            break;
+    }
+    return 1;
+}
+
 int list_saved_games(void)
 {
 int found = 0;
