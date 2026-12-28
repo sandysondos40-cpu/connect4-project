@@ -278,7 +278,7 @@ void display_highest_score_record(Player players[], int count){
 
     for (int i = 0; i < match_count; i++) {
         if (matches[i].score1 == highest_score) {
-            printf(cyan "%-10d" COLOR_RESET " %-20s %-20s %-12.10s %-12s\n",
+            printf(cyan "%-10d" COLOR_RESET " %-20s " blue "%-20s" COLOR_RESET " " gray "%-12.10s" COLOR_RESET " " bright_green "%-12s" COLOR_RESET "\n",
                    matches[i].game_id,
                    matches[i].player1_name,
                    matches[i].player2_name,
@@ -286,7 +286,7 @@ void display_highest_score_record(Player players[], int count){
                    matches[i].outcome);
         }
         if (matches[i].score2 == highest_score) {
-            printf(cyan "%-10d" COLOR_RESET " %-20s %-20s %-12.10s %-12s\n",
+            printf(cyan "%-10d" COLOR_RESET " %-20s " blue "%-20s" COLOR_RESET " " gray "%-12.10s" COLOR_RESET " " bright_green "%-12s" COLOR_RESET "\n",
                    matches[i].game_id,
                    matches[i].player2_name,
                    matches[i].player1_name,

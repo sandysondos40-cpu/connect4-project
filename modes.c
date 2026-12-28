@@ -44,10 +44,10 @@ void display_game_screen(const char *mode, int game_id,
     printf("\033[H\033[J");
     printf(bold_white "CONNECT 4  |  Game ID: #%d  |  Mode: %s\n" COLOR_RESET,
            game_id, mode);
-    printf("-------------------------------------------------------------\n");
+    printf(bright_blue "-------------------------------------------------------------\n" COLOR_RESET);
     printf(blue "Player 1 (X): %-28s" COLOR_RESET " Score: %d\n", name1, score1);
     printf(blue "Player 2 (O): %-28s" COLOR_RESET " Score: %d\n", name2, score2);
-    printf("-------------------------------------------------------------\n");
+    printf(bright_blue "-------------------------------------------------------------\n" COLOR_RESET);
     printf("                         " yellow "Current Turn: %s [%c]\n" COLOR_RESET,
            turn == 1 ? name1 : name2, turn == 1 ? 'X' : 'O');
     display_board(board);
@@ -62,7 +62,7 @@ void display_finished_game_screen(const char *mode, int game_id,
     printf("\033[H\033[J");
     printf(bold_white "CONNECT 4  |  Game ID: #%d  |  Mode: %s\n" COLOR_RESET,
            game_id, mode);
-    printf("-------------------------------------------------------------\n");
+    printf(bright_blue "-------------------------------------------------------------\n" COLOR_RESET);
     printf(blue "Player 1 (X): %-28s" COLOR_RESET " Score: %d\n", name1, score1);
     printf(blue "Player 2 (O): %-28s" COLOR_RESET " Score: %d\n", name2, score2);
     display_board(board);
@@ -168,7 +168,7 @@ void start_pvp(Player *player1, Player *player2)
 
         case INVALID:
         case NONE:
-            printf("Invalid input! Try again.\n");
+            printf(bright_red "Invalid input! Try again." COLOR_RESET "\n");
             continue;
         }
         display_game_screen("PvP", game.game_id,
@@ -302,7 +302,7 @@ void start_pvc(Player *player1, Player *player2)
 
         case INVALID:
         case NONE:
-            printf("Invalid input! Try again.\n");
+            printf(bright_red "Invalid input! Try again." COLOR_RESET "\n");
             continue;
 }
         } else {

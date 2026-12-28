@@ -45,12 +45,12 @@ printf(bold red "\t\t\t  ==================================================\n");
 printf( bold red "\t\t\t\t   CONNECT 4 - TOURNAMENT EDITION" COLOR_RESET "\n");
 printf(bold red "\t\t\t  ==================================================\n");
 printf( yellow bold "\t\t\t\t\t  ---MAIN MENU---" COLOR_RESET "\n\n");
-printf(magenta"[1]" COLOR_RESET "New Game: Player 1 vs. Player 2 (PvP)\n");
-printf(magenta"[2]" COLOR_RESET "New Game: Player 1 vs. Computer (PvC)\n");
-printf(magenta"[3]" COLOR_RESET "Load Saved Game\n" );
-printf(magenta"[4]" COLOR_RESET "Leaderboard & Match History Queries\n"); 
-printf(magenta"[5]" COLOR_RESET "How to Play & Scoring Rules\n");
-printf(magenta"[6]" COLOR_RESET "Exit Game\n");
+printf(magenta"[1]" COLOR_RESET " " cyan "New Game: Player 1 vs. Player 2 (PvP)" COLOR_RESET "\n");
+printf(magenta"[2]" COLOR_RESET " " cyan "New Game: Player 1 vs. Computer (PvC)" COLOR_RESET "\n");
+printf(magenta"[3]" COLOR_RESET " " cyan "Load Saved Game" COLOR_RESET "\n");
+printf(magenta"[4]" COLOR_RESET " " cyan "Leaderboard & Match History Queries" COLOR_RESET "\n");
+printf(magenta"[5]" COLOR_RESET " " cyan "How to Play & Scoring Rules" COLOR_RESET "\n");
+printf(magenta"[6]" COLOR_RESET " " cyan "Exit Game" COLOR_RESET "\n");
 int choice=get_menu_choice(1,6); 
 return choice;
 }
@@ -62,12 +62,12 @@ void rules() { //this prints the rules and fullfills how to play option
     printf(bold yellow "HOW TO PLAY:\n" COLOR_RESET);
     printf(gray " - Players take turns dropping discs into columns 1 to 7." COLOR_RESET "\n");
     printf(gray " - Discs fall to the lowest empty slot in that column." COLOR_RESET "\n");
-    printf(" - Player 1 plays as " bold mint "X" COLOR_RESET " | Player 2 (or computer) plays as " bold magenta "O" COLOR_RESET ".\n");
-    printf(" - First to connect 4 in a row (horizontal, vertical,\n");
+    printf(gray " - Player 1 plays as " COLOR_RESET bold mint "X" COLOR_RESET gray " | Player 2 (or computer) plays as " COLOR_RESET bold magenta "O" COLOR_RESET gray ".\n" COLOR_RESET);
+    printf(gray " - First to connect 4 in a row (horizontal, vertical,\n");
     printf("   or diagonal) wins the match.\n");
     printf(" - The match continues until all 42 cells are filled.\n");
     printf(" - 4, 5, or 6 connected pieces add 100, 150, or 200 points.\n");
-    printf(" - The player with the higher total score wins; ties are draws.\n\n");
+    printf(" - The player with the higher total score wins; ties are draws.\n\n" COLOR_RESET);
     printf(bold yellow "SCORING SYSTEM:\n" COLOR_RESET);
     printf(" - " bold mint "Win" COLOR_RESET "  : +3 points (added to your leaderboard stats)\n");
     printf(" - " bold yellow "Draw" COLOR_RESET " : +1 point each\n");
@@ -80,7 +80,7 @@ void rules() { //this prints the rules and fullfills how to play option
 void exit_program()
 {
     char *dots[] = {"", ".", "..", "...","....",".....","......",".......","........","........."};
-    printf(yellow"thank you for playing our game :)"COLOR_RESET"\n");
+    printf(bright_cyan "Thank you for playing our game :)" COLOR_RESET "\n");
     for (int i = 0; i < 10; i++)
     {
         printf( red bold "\rClosing%s" COLOR_RESET , dots[i]);
