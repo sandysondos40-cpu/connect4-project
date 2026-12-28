@@ -39,9 +39,6 @@ int main() {
             }
             clear_input_buffer();
             GameState saved_game;
-            if (preview_finished_saved_game(game_id)) {
-                continue;
-            }
             if (load_game(game_id, &saved_game)) {
                 continue_saved_game(&saved_game);
             }
