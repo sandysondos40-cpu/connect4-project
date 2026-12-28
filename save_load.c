@@ -336,7 +336,7 @@ int load_game(int game_id, GameState *game) // Function to load a saved game sta
         return 0;
     }
     if (is_game_finished(&wanted)) {
-        printf(bright_yellow "Error: This game has already finished." COLOR_RESET "\n");
+        preview_finished_saved_game(game_id);
         return 0;
     }
 

@@ -1,0 +1,15 @@
+GAME_ID: 10244
+TIMESTAMP: 2026-12-28 21:32:42
+MODE: PvC
+TURN: 1
+PLAYER1_NAME: saif
+PLAYER1_SCORE: 0
+PLAYER2_NAME: computer
+PLAYER2_SCORE: 0
+BOARD:
+. . . . . . . 
+. . . . . . . 
+O . . . . . . 
+X . . . . . X 
+X . . . . . O 
+X O X O O X O 

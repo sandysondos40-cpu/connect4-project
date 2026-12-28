@@ -150,6 +150,27 @@ void record_match(const MatchRecord *match){
             match->outcome);
     fclose(frm);
 }
+static void trim_match_field(char *field)
+{
+    if (field == NULL)
+        return;
+
+    char *start = field;
+    while (*start == ' ' || *start == '\t')
+        start++;
+    if (start != field)
+        memmove(field, start, strlen(start) + 1);
+
+    size_t length = strlen(field);
+    while (length > 0 &&
+           (field[length - 1] == ' ' ||
+            field[length - 1] == '\t' ||
+            field[length - 1] == '\r' ||
+            field[length - 1] == '\n')) {
+        field[--length] = '\0';
+    }
+}
+
 int load_match_history(MatchRecord matches[],int max){
     FILE *fmh = fopen("match_history.txt", "r");
     if (fmh == NULL) {
@@ -166,6 +187,11 @@ int load_match_history(MatchRecord matches[],int max){
             &matches[pr].score1,
             &matches[pr].score2,
             matches[pr].outcome) == 8) {
+        trim_match_field(matches[pr].date);
+        trim_match_field(matches[pr].mode);
+        trim_match_field(matches[pr].player1_name);
+        trim_match_field(matches[pr].player2_name);
+        trim_match_field(matches[pr].outcome);
         pr++;
     }
     fclose(fmh);
