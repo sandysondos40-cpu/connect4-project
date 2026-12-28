@@ -1,5 +1,34 @@
 #ifndef COLORS_H
 #define COLORS_H
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+
+static inline int enable_console_colors(void) {
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+
+    if (console == INVALID_HANDLE_VALUE)
+        return 0;
+
+    if (!GetConsoleMode(console, &mode))
+        return 0;
+
+    if (!SetConsoleMode(console, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
+        return 0;
+
+    SetConsoleOutputCP(CP_UTF8);
+    return 1;
+}
+#else
+static inline int enable_console_colors(void) {
+    return 1;
+}
+#endif
+
 #define red     "\033[31m"
 #define green   "\033[32m"
 #define yellow  "\033[33m"

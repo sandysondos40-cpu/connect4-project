@@ -14,6 +14,7 @@ int main() {
     Player player1;
     Player player2;
     MatchRecord matches[MAX_MATCHES];
+    enable_console_colors();
     player_count = load_player_profiles(players, 1000);
     load_match_history(matches, MAX_MATCHES);
 
