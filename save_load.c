@@ -434,7 +434,5 @@ int is_game_finished(const GameState *game)
         return 0;
     char board[row][col];
     memcpy(board, game->board, sizeof(board));
-    return is_board_full(board) ||
-           check_winner(board, 'X') ||
-           check_winner(board, 'O');
+    return is_board_full(board);
 }

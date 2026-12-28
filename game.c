@@ -148,25 +148,26 @@ void continue_saved_game(GameState *game)
                 printf(bright_yellow "That column is full. Choose another column." COLOR_RESET "\n");
             continue;
         }
-        printf("\033[2J\033[H");
-        display_board(game->board);
-        fflush(stdout);
-
         game->moveCount++;
         game->currentPlayer = turn;
         game->turn = turn;
         game->scorePlayer1 = calculate_score(game->board, 'X');
         game->scorePlayer2 = calculate_score(game->board, 'O');
-        printf(cyan "Game ID: %d" COLOR_RESET " | " blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
-               game->game_id,
-               player1.name,
-               game->scorePlayer1,
-               player2.name,
-               game->scorePlayer2);
+        printf("\033[2J\033[H");
+        printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
+        printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: %s" COLOR_RESET "\n",
+               game->game_id, game->mode);
+        printf(blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
+               player1.name, game->scorePlayer1,
+               player2.name, game->scorePlayer2);
+        display_game_controls();
+        display_board(game->board);
+        printf(bright_cyan "[1-7] Drop piece" COLOR_RESET "\n");
+        printf(bright_cyan "[U] Undo" COLOR_RESET
+               "  " bright_cyan "[R] Redo" COLOR_RESET
+               "  " bright_cyan "[N] Restart" COLOR_RESET "\n");
 
-        if (check_winner(game->board, 'X') ||
-            check_winner(game->board, 'O') ||
-            is_board_full(game->board)) {
+        if (is_board_full(game->board)) {
             game->gameOver = 1;
 
             MatchRecord match = calculate_match_result(game->board, game->game_id,
@@ -180,6 +181,7 @@ void continue_saved_game(GameState *game)
             save_player_profiles(players, player_count);
             display_game_over(player1.name, player2.name,
                               match.score1, match.score2, winner);
+            delete_saved_game(game->game_id);
             return;
         }
 
