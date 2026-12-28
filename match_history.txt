@@ -1,2 +1,1 @@
-24385 | 2026-12-28 21:21:51 | PvC | saif | computer | 100 | 250 | Player 2 Wins
-26031 | 2026-12-28 21:30:22 | PvP | saif | ahmed | 600 | 600 | Draw
+32170 | 2026-12-28 22:01:33 | PvC | saif | computer | 200 | 200 | Draw

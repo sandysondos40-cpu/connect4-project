@@ -248,6 +248,9 @@ int save_game(const GameState *game) // Function to save the game state to a fil
 
 int save_game_silently(const GameState *game)
 {
+if (game == NULL) {
+    return 0;
+}
 int moves = 0;
 int countX = 0;
 int countO = 0;

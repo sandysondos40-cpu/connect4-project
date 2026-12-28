@@ -218,7 +218,8 @@ void continue_saved_game(GameState *game)
         game->turn = turn;
         game->currentPlayer = turn;
         save_move_history(game);
-        save_game_silently(game);
+        if (!is_board_full(game->board))
+            save_game_silently(game);
         display_game_screen(game->mode, game->game_id,
                             player1.name, player2.name,
                             game->scorePlayer1, game->scorePlayer2,

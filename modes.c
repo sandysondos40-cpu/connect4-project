@@ -117,7 +117,8 @@ void start_pvp(Player *player1, Player *player2)
             game.turn = turn;
             game.currentPlayer = turn;
             save_move_history(&game);
-            save_game_silently(&game);
+            if (!is_board_full(game.board))
+                save_game_silently(&game);
             break;
 
             case UNDO:
@@ -195,7 +196,7 @@ void start_pvp(Player *player1, Player *player2)
 void start_pvc(Player *player1, Player *player2)
 {
     initialize_player(player1, &player_count);
-    if (find_player(players, player_count, player2->name) == -1 &&
+    if (find_player(players, player_count, "computer") == -1 &&
         player_count < 1000) {
         players[player_count] = *player2;
         player_count++;
@@ -321,7 +322,8 @@ void start_pvc(Player *player1, Player *player2)
         game.turn = turn;
         game.currentPlayer = turn;
         save_move_history(&game);
-        save_game_silently(&game);
+        if (!is_board_full(game.board))
+            save_game_silently(&game);
         display_game_screen("PvC", game.game_id,
                             player1->name, "Computer",
                             game.scorePlayer1, game.scorePlayer2, turn,

@@ -104,13 +104,13 @@ for (int i = 0; i < n; i++) {
 }
 void update_player_stats(Player players[],int *count,const MatchRecord *match){
     int p1, p2;
+    if (match == NULL)
+        return;
     p1 = find_player(players, *count, match->player1_name);
     p2 = find_player(players, *count, match->player2_name);
     if (p1 == -1 || p2 == -1)
-    {
-        printf(bright_red "Player profile not found!" COLOR_RESET "\n");
         return;
-    }
+
     players[p1].matches_played++;
     players[p2].matches_played++;
     if (match->score1 > players[p1].highest_score)
@@ -249,7 +249,7 @@ void display_leaderboard(Player players[], int quantity){
     sort_players(players, quantity);
     printf("\033[2J\033[H");
     printf(bright_blue "\n============== LEADERBOARD ==============\n" COLOR_RESET);
-    printf(bold_white "%-6s %-20s %-16s %-12s %-8s" COLOR_RESET "\n",
+    printf(bold_white "%-4s %-20s %-16s %-12s %-8s" COLOR_RESET "\n",
            "Rank", "Player", "Highest Score", "W-L-D", "Matches");
     int rank = 1;
     for (int i = 0; i < quantity; i++) {
@@ -267,7 +267,7 @@ void display_leaderboard(Player players[], int quantity){
                  players[i].wins,
                  players[i].losses,
                  players[i].draws);
-        printf(cyan "%-6d" COLOR_RESET " %-20s " yellow "%-16d" COLOR_RESET " %-12s %-8d\n",
+        printf(cyan "%-4d" COLOR_RESET " %-20s " yellow "%-16d" COLOR_RESET " %-12s %-8d\n",
                rank++,
                players[i].name,
                players[i].highest_score,
