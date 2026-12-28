@@ -76,19 +76,22 @@ while (count < max && fscanf(frs, "%79[^|] | %d | %d | %d | %d | %d | %d",
         &players[count].losses,
         &players[count].draws,
         &players[count].highest_score) == 7) {
-    char *start = players[count].name;
-    while (*start == ' ' || *start == '\t')
-        start++;
-    if (start != players[count].name)
-        memmove(players[count].name, start, strlen(start) + 1);
-    size_t name_length = strlen(players[count].name);
-    while (name_length > 0 &&
-           (players[count].name[name_length - 1] == ' ' ||
-            players[count].name[name_length - 1] == '\t' ||
-            players[count].name[name_length - 1] == '\r' ||
-            players[count].name[name_length - 1] == '\n')) {
-        players[count].name[--name_length] = '\0';
-    }
+        for (size_t i = 0; players[count].name[i] != '\0'; i++) {
+            unsigned char ch = (unsigned char)players[count].name[i];
+            if (ch < 32 || ch == 127)
+                players[count].name[i] = ' ';
+        }
+        char *start = players[count].name;
+        while (*start == ' ' || *start == '\t')
+            start++;
+        if (start != players[count].name)
+            memmove(players[count].name, start, strlen(start) + 1);
+        size_t name_length = strlen(players[count].name);
+        while (name_length > 0 &&
+               (players[count].name[name_length - 1] == ' ' ||
+                players[count].name[name_length - 1] == '\t')) {
+            players[count].name[--name_length] = '\0';
+        }
         count++;
     }
     fclose(frs);
@@ -247,9 +250,9 @@ void sort_players(Player players[], int count)  //order playes as descending ord
 }
 void display_leaderboard(Player players[], int quantity){
     sort_players(players, quantity);
-    printf("\033[2J\033[H");
+    printf("\033[3J\033[H\033[2J");
     printf(bright_blue "\n============== LEADERBOARD ==============\n" COLOR_RESET);
-    printf(bold_white "%-4s %-20s %-16s %-12s %-8s" COLOR_RESET "\n",
+    printf("%-4s %-16.16s %-14s %-8s %-7s\n",
            "Rank", "Player", "Highest Score", "W-L-D", "Matches");
     int rank = 1;
     for (int i = 0; i < quantity; i++) {
@@ -267,14 +270,21 @@ void display_leaderboard(Player players[], int quantity){
                  players[i].wins,
                  players[i].losses,
                  players[i].draws);
-        printf(cyan "%-4d" COLOR_RESET " %-20s " yellow "%-16d" COLOR_RESET " %-12s %-8d\n",
+        char display_name[MAX_NAME];
+        snprintf(display_name, sizeof(display_name), "%-16.16s", players[i].name);
+        for (size_t j = 0; display_name[j] != '\0'; j++) {
+            unsigned char ch = (unsigned char)display_name[j];
+            if (ch < 32 || ch == 127)
+                display_name[j] = ' ';
+        }
+        printf("%-4d %-16.16s %-14d %-8s %-7d\n",
                rank++,
-               players[i].name,
+               display_name,
                players[i].highest_score,
                record,
                players[i].matches_played);
     }
-    printf(gray "==========================================================\n" COLOR_RESET);
+    printf(gray "=====================================================\n" COLOR_RESET);
 }
 
 void display_highest_score_record(Player players[], int count){

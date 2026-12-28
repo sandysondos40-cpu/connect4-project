@@ -125,12 +125,16 @@ void continue_saved_game(GameState *game)
     int turn = game->turn;
     if (turn != 1 && turn != 2)
         turn = 1;
+    int live_score1 = calculate_score(game->board, 'X');
+    int live_score2 = calculate_score(game->board, 'O');
+    game->scorePlayer1 = live_score1;
+    game->scorePlayer2 = live_score2;
 
     save_move_history(game);
 
     display_game_screen(game->mode, game->game_id,
                         player1.name, player2.name,
-                        game->scorePlayer1, game->scorePlayer2,
+                        live_score1, live_score2,
                         turn, game->board);
 
     for (;;) {
@@ -153,11 +157,13 @@ void continue_saved_game(GameState *game)
                     turn = game->turn;
                 game->turn = turn;
                 game->currentPlayer = turn;
-                game->scorePlayer1 = calculate_score(game->board, 'X');
-                game->scorePlayer2 = calculate_score(game->board, 'O');
+                live_score1 = calculate_score(game->board, 'X');
+                live_score2 = calculate_score(game->board, 'O');
+                game->scorePlayer1 = live_score1;
+                game->scorePlayer2 = live_score2;
                 display_game_screen(game->mode, game->game_id,
                                     player1.name, player2.name,
-                                    game->scorePlayer1, game->scorePlayer2,
+                                    live_score1, live_score2,
                                     turn, game->board);
                 continue;
 
@@ -168,11 +174,13 @@ void continue_saved_game(GameState *game)
                     turn = game->turn;
                 game->turn = turn;
                 game->currentPlayer = turn;
-                game->scorePlayer1 = calculate_score(game->board, 'X');
-                game->scorePlayer2 = calculate_score(game->board, 'O');
+                live_score1 = calculate_score(game->board, 'X');
+                live_score2 = calculate_score(game->board, 'O');
+                game->scorePlayer1 = live_score1;
+                game->scorePlayer2 = live_score2;
                 display_game_screen(game->mode, game->game_id,
                                     player1.name, player2.name,
-                                    game->scorePlayer1, game->scorePlayer2,
+                                    live_score1, live_score2,
                                     turn, game->board);
                 continue;
 
@@ -182,9 +190,11 @@ void continue_saved_game(GameState *game)
                 game->turn = 1;
                 game->currentPlayer = 1;
                 save_move_history(game);
+                live_score1 = 0;
+                live_score2 = 0;
                 display_game_screen(game->mode, game->game_id,
                                     player1.name, player2.name,
-                                    game->scorePlayer1, game->scorePlayer2,
+                                    live_score1, live_score2,
                                     turn, game->board);
                 continue;
 
@@ -212,8 +222,10 @@ void continue_saved_game(GameState *game)
         }
         game->moveCount++;
         game->currentPlayer = turn;
-        game->scorePlayer1 = calculate_score(game->board, 'X');
-        game->scorePlayer2 = calculate_score(game->board, 'O');
+        live_score1 = calculate_score(game->board, 'X');
+        live_score2 = calculate_score(game->board, 'O');
+        game->scorePlayer1 = live_score1;
+        game->scorePlayer2 = live_score2;
         switch_player(&turn);
         game->turn = turn;
         game->currentPlayer = turn;
@@ -222,7 +234,7 @@ void continue_saved_game(GameState *game)
             save_game_silently(game);
         display_game_screen(game->mode, game->game_id,
                             player1.name, player2.name,
-                            game->scorePlayer1, game->scorePlayer2,
+                            live_score1, live_score2,
                             turn, game->board);
 
         if (is_board_full(game->board)) {
@@ -231,6 +243,8 @@ void continue_saved_game(GameState *game)
             MatchRecord match = calculate_match_result(game->board, game->game_id,
                                                        game->mode,
                                                        &player1, &player2);
+            game->scorePlayer1 = match.score1;
+            game->scorePlayer2 = match.score2;
             int winner = (match.score1 > match.score2) ? 1 :
                          (match.score2 > match.score1) ? 2 : 0;
             game->winner = winner;

@@ -16,6 +16,12 @@ int main() {
     MatchRecord matches[MAX_MATCHES];
     enable_console_colors();
     player_count = load_player_profiles(players, 1000);
+    if (find_player(players, player_count, "computer") == -1 &&
+        player_count < 1000) {
+        players[player_count] = computer;
+        player_count++;
+        save_player_profiles(players, player_count);
+    }
     load_match_history(matches, MAX_MATCHES);
 
     while (1) {

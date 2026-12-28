@@ -1,0 +1,15 @@
+GAME_ID: 3082
+TIMESTAMP: 2026-12-28 22:20:11
+MODE: PvC
+TURN: 1
+PLAYER1_NAME: saif
+PLAYER1_SCORE: 0
+PLAYER2_NAME: computer
+PLAYER2_SCORE: 0
+BOARD:
+. . . . . . . 
+. . . . . . . 
+. . . . . . . 
+. . . . . . . 
+X . . . . . O 
+X . . . . . O 

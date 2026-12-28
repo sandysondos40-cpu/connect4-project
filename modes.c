@@ -36,12 +36,19 @@ static void print_control_line(void)
            " | " bright_green "[S] Save" COLOR_RESET
            " | " bright_red "[Q] Quit" COLOR_RESET "\n");
 }
+
+static void clear_game_screen(void)
+{
+    printf("\033[3J\033[H\033[2J");
+    fflush(stdout);
+}
+
 void display_game_screen(const char *mode, int game_id,
                          const char *name1, const char *name2,
                          int score1, int score2, int turn,
                          char board[row][col])
 {
-    printf("\033[H\033[J");
+    clear_game_screen();
     printf(bold_white "CONNECT 4  |  Game ID: #%d  |  Mode: %s\n" COLOR_RESET,
            game_id, mode);
     printf(bright_blue "-------------------------------------------------------------\n" COLOR_RESET);
@@ -59,7 +66,7 @@ void display_finished_game_screen(const char *mode, int game_id,
                                    int score1, int score2,
                                    char board[row][col])
 {
-    printf("\033[H\033[J");
+    clear_game_screen();
     printf(bold_white "CONNECT 4  |  Game ID: #%d  |  Mode: %s\n" COLOR_RESET,
            game_id, mode);
     printf(bright_blue "-------------------------------------------------------------\n" COLOR_RESET);
@@ -97,6 +104,8 @@ void start_pvp(Player *player1, Player *player2)
                         player1->name, player2->name,
                         0, 0, 1, game.board);
     int turn = 1;
+    int live_score1 = 0;
+    int live_score2 = 0;
     for (;;) {
         char piece = (turn == 1) ? 'X' : 'O';
         printf("                         " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n",
@@ -111,8 +120,10 @@ void start_pvp(Player *player1, Player *player2)
             }
             game.moveCount++;
             game.currentPlayer = turn;
-            game.scorePlayer1 = calculate_score(game.board, 'X');
-            game.scorePlayer2 = calculate_score(game.board, 'O');
+            live_score1 = calculate_score(game.board, 'X');
+            live_score2 = calculate_score(game.board, 'O');
+            game.scorePlayer1 = live_score1;
+            game.scorePlayer2 = live_score2;
             switch_player(&turn);
             game.turn = turn;
             game.currentPlayer = turn;
@@ -126,13 +137,14 @@ void start_pvp(Player *player1, Player *player2)
 
                 turn = game.turn;
                 game.currentPlayer = turn;
-
-                game.scorePlayer1 = calculate_score(game.board, 'X');
-                game.scorePlayer2 = calculate_score(game.board, 'O');
+                live_score1 = calculate_score(game.board, 'X');
+                live_score2 = calculate_score(game.board, 'O');
+                game.scorePlayer1 = live_score1;
+                game.scorePlayer2 = live_score2;
 
                 display_game_screen("PvP", game.game_id,
                                     player1->name, player2->name,
-                                    game.scorePlayer1, game.scorePlayer2,
+                                    live_score1, live_score2,
                                     turn, game.board);
                 continue;
 
@@ -141,22 +153,25 @@ void start_pvp(Player *player1, Player *player2)
 
                 turn = game.turn;
                 game.currentPlayer = turn;
-
-                game.scorePlayer1 = calculate_score(game.board, 'X');
-                game.scorePlayer2 = calculate_score(game.board, 'O');
+                live_score1 = calculate_score(game.board, 'X');
+                live_score2 = calculate_score(game.board, 'O');
+                game.scorePlayer1 = live_score1;
+                game.scorePlayer2 = live_score2;
 
                 display_game_screen("PvP", game.game_id,
                                     player1->name, player2->name,
-                                    game.scorePlayer1, game.scorePlayer2,
+                                    live_score1, live_score2,
                                     turn, game.board);
                 continue;
 
         case RESTART:
             restart_game(&game);
             turn = 1;
+            live_score1 = 0;
+            live_score2 = 0;
             display_game_screen("PvP", game.game_id,
                                 player1->name, player2->name,
-                                game.scorePlayer1, game.scorePlayer2, turn,
+                                live_score1, live_score2, turn,
                                 game.board);
             continue;
 
@@ -174,12 +189,14 @@ void start_pvp(Player *player1, Player *player2)
         }
         display_game_screen("PvP", game.game_id,
                             player1->name, player2->name,
-                            game.scorePlayer1, game.scorePlayer2, turn,
+                            live_score1, live_score2, turn,
                             game.board);
 
         if (is_board_full(game.board)) {
             MatchRecord match = calculate_match_result(game.board, game.game_id,
                                                        "PvP", player1, player2);
+            game.scorePlayer1 = match.score1;
+            game.scorePlayer2 = match.score2;
             update_player_stats(players, &player_count, &match);
             record_match(&match);
             save_player_profiles(players, player_count);
@@ -217,6 +234,8 @@ void start_pvc(Player *player1, Player *player2)
     save_move_history(&game);
 
     int turn = 1;
+    int live_score1 = 0;
+    int live_score2 = 0;
     display_game_screen("PvC", game.game_id,
                         player1->name, "Computer",
                         0, 0, 1, game.board);
@@ -239,11 +258,7 @@ void start_pvc(Player *player1, Player *player2)
 
         case UNDO:
             if (is_undo_available()) {
-                // Undo the last move
                 undo_move(&game);
-
-                // If the restored state is after the computer's move,
-                // undo one more move to return to the player's turn.
                 if (game.turn == 2 && is_undo_available()) {
                     undo_move(&game);
                 }
@@ -251,23 +266,20 @@ void start_pvc(Player *player1, Player *player2)
 
             turn = game.turn;
             game.currentPlayer = turn;
-
-            game.scorePlayer1 = calculate_score(game.board, 'X');
-            game.scorePlayer2 = calculate_score(game.board, 'O');
+            live_score1 = calculate_score(game.board, 'X');
+            live_score2 = calculate_score(game.board, 'O');
+            game.scorePlayer1 = live_score1;
+            game.scorePlayer2 = live_score2;
 
             display_game_screen("PvC", game.game_id,
                                 player1->name, "Computer",
-                                game.scorePlayer1, game.scorePlayer2,
+                                live_score1, live_score2,
                                 turn, game.board);
             continue;
 
         case REDO:
             if (is_redo_available()) {
-                // Redo the player's move
                 redo_move(&game);
-
-                // If it is now the computer's turn,
-                // redo the computer's move too.
                 if (game.turn == 2 && is_redo_available()) {
                     redo_move(&game);
                 }
@@ -275,22 +287,25 @@ void start_pvc(Player *player1, Player *player2)
 
             turn = game.turn;
             game.currentPlayer = turn;
-
-            game.scorePlayer1 = calculate_score(game.board, 'X');
-            game.scorePlayer2 = calculate_score(game.board, 'O');
+            live_score1 = calculate_score(game.board, 'X');
+            live_score2 = calculate_score(game.board, 'O');
+            game.scorePlayer1 = live_score1;
+            game.scorePlayer2 = live_score2;
 
             display_game_screen("PvC", game.game_id,
                                 player1->name, "Computer",
-                                game.scorePlayer1, game.scorePlayer2,
+                                live_score1, live_score2,
                                 turn, game.board);
             continue;
 
         case RESTART:
             restart_game(&game);
             turn = 1;
+            live_score1 = 0;
+            live_score2 = 0;
             display_game_screen("PvC", game.game_id,
                                 player1->name, "Computer",
-                                game.scorePlayer1, game.scorePlayer2, turn,
+                                live_score1, live_score2, turn,
                                 game.board);
             continue;
 
@@ -316,8 +331,10 @@ void start_pvc(Player *player1, Player *player2)
         }
         game.moveCount++;
         game.currentPlayer = turn;
-        game.scorePlayer1 = calculate_score(game.board, 'X');
-        game.scorePlayer2 = calculate_score(game.board, 'O');
+        live_score1 = calculate_score(game.board, 'X');
+        live_score2 = calculate_score(game.board, 'O');
+        game.scorePlayer1 = live_score1;
+        game.scorePlayer2 = live_score2;
         switch_player(&turn);
         game.turn = turn;
         game.currentPlayer = turn;
@@ -326,12 +343,14 @@ void start_pvc(Player *player1, Player *player2)
             save_game_silently(&game);
         display_game_screen("PvC", game.game_id,
                             player1->name, "Computer",
-                            game.scorePlayer1, game.scorePlayer2, turn,
+                            live_score1, live_score2, turn,
                             game.board);
 
         if (is_board_full(game.board)) {
             MatchRecord match = calculate_match_result(game.board, game.game_id,
                                                        "PvC", player1, player2);
+            game.scorePlayer1 = match.score1;
+            game.scorePlayer2 = match.score2;
             update_player_stats(players, &player_count, &match);
             record_match(&match);
             save_player_profiles(players, player_count);
