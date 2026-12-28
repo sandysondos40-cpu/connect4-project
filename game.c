@@ -164,7 +164,9 @@ void continue_saved_game(GameState *game)
                player2.name,
                game->scorePlayer2);
 
-        if (is_board_full(game->board)) {
+        if (check_winner(game->board, 'X') ||
+            check_winner(game->board, 'O') ||
+            is_board_full(game->board)) {
             game->gameOver = 1;
 
             MatchRecord match = calculate_match_result(game->board, game->game_id,

@@ -241,6 +241,13 @@ make_filename(game->game_id, saved_games);
 FILE *fs = fopen(saved_games, "w");
 if (fs  == NULL)
     {
+        #ifdef _WIN32
+        CreateDirectoryA(SAVE_FOLDER, NULL);
+        fs = fopen(saved_games, "w");
+        #endif
+    }
+if (fs == NULL)
+    {
         return 0;
     }
 char timestamp[TIME_SIZE];
@@ -427,7 +434,7 @@ int is_game_finished(const GameState *game)
         return 0;
     char board[row][col];
     memcpy(board, game->board, sizeof(board));
-    if (is_board_full(board))
-        return 1;
-    return 0;
+    return is_board_full(board) ||
+           check_winner(board, 'X') ||
+           check_winner(board, 'O');
 }
