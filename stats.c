@@ -342,7 +342,7 @@ int calculate_score(char board[6][7], char piece){
       else {
         if (count == 4) score += 100;
         else if (count == 5) score += 150;
-        else if (count == 6) score += 200;
+        else if (count >= 6) score += 200;
 
         count = 0;
       }
@@ -350,7 +350,7 @@ int calculate_score(char board[6][7], char piece){
 
     if (count == 4) score += 100;
     else if (count == 5) score += 150;
-    else if (count == 6) score += 200;
+    else if (count >= 6) score += 200;
   }
 
   // Vertical
@@ -362,7 +362,7 @@ int calculate_score(char board[6][7], char piece){
       else {
         if (count == 4) score += 100;
         else if (count == 5) score += 150;
-        else if (count == 6) score += 200;
+        else if (count >= 6) score += 200;
 
         count = 0;
       }
@@ -370,7 +370,7 @@ int calculate_score(char board[6][7], char piece){
 
     if (count == 4) score += 100;
     else if (count == 5) score += 150;
-    else if (count == 6) score += 200;
+    else if (count >= 6) score += 200;
   }
 
   // Diagonal Right
@@ -388,7 +388,7 @@ int calculate_score(char board[6][7], char piece){
 
         if (count == 4) score += 100;
         else if (count == 5) score += 150;
-        else if (count == 6) score += 200;
+        else if (count >= 6) score += 200;
       }
     }
   }
@@ -408,7 +408,7 @@ int calculate_score(char board[6][7], char piece){
 
         if (count == 4) score += 100;
         else if (count == 5) score += 150;
-        else if (count == 6) score += 200;
+        else if (count >= 6) score += 200;
       }
     }
   }
