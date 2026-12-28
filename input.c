@@ -31,14 +31,14 @@ int get_column_input(int cols) {
     char buf[32];
     int selected_col = 0;
     while (1) {
-        printf("Enter column (1-%d): ", cols);
+        printf(bright_cyan "Enter column (1-%d):" COLOR_RESET " ", cols);
         if (!read_input(buf, (int)sizeof(buf))) {
             continue;
         }
         if (validate_input(buf, 1, cols, &selected_col)) {
             return selected_col;
         }
-        printf("Invalid column! Please enter a number between 1 and %d.\n", cols);
+        printf(bright_red "Invalid column!" COLOR_RESET " Enter a number between 1 and %d.\n", cols);
     }
 }
 // 4. Receives a menu selection 
@@ -60,16 +60,37 @@ int get_menu_choice(int min_choice, int max_choice) {
 void get_player_name(char *buffer, int size) {
     if (!buffer || size <= 0) return;
     while (1) {
-        printf("Enter Player's name: ");
+        printf(bright_cyan "Enter Player's name:" COLOR_RESET " ");
         if (!read_input(buffer, size)) {
             continue;
         }
         if (buffer[0] == '\0') {
-            printf("Name cannot be empty!\n");
+            printf(bright_red "Name cannot be empty!" COLOR_RESET "\n");
             continue;
         }
         if (strchr(buffer, '-') != NULL) {
-            printf("Name cannot contain '-' character!\n");
+            printf(bright_red "Name cannot contain '-' character!" COLOR_RESET "\n");
+            continue;
+        }
+
+        int has_letter = 0;
+        int valid_characters = 1;
+        for (int i = 0; buffer[i] != '\0'; i++) {
+            unsigned char ch = (unsigned char)buffer[i];
+            if (isalpha(ch)) {
+                has_letter = 1;
+            } else if (!isspace(ch)) {
+                valid_characters = 0;
+                break;
+            }
+        }
+
+        if (!has_letter) {
+            printf(bright_red "Name must contain letters. Numbers only are not allowed!" COLOR_RESET "\n");
+            continue;
+        }
+        if (!valid_characters) {
+            printf(bright_red "Name can contain letters and spaces only!" COLOR_RESET "\n");
             continue;
         }
         break;

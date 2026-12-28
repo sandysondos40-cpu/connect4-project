@@ -1,4 +1,3 @@
-//Omar is testing history.c 
 
 
 #include <stdio.h>

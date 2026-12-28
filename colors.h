@@ -13,4 +13,12 @@
 #define softorange "\033[38;5;208m"
 #define coolcyan "\033[38;5;117m"
 #define mint "\033[38;5;84m"
+#define bright_red "\033[91m"
+#define bright_green "\033[92m"
+#define bright_yellow "\033[93m"
+#define bright_blue "\033[94m"
+#define bright_magenta "\033[95m"
+#define bright_cyan "\033[96m"
+#define gray "\033[90m"
+#define bold_white "\033[1;37m"
 #endif

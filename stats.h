@@ -15,6 +15,7 @@ typedef struct
     int draws;
     int highest_score;
 } Player;
+extern Player computer;
 typedef struct
 {
     int game_id;
@@ -26,12 +27,12 @@ typedef struct
     int score2;
     char outcome[20];
 } MatchRecord;
-void initialize_player(Player *z);
+void initialize_player(Player *z, int *count);
 int load_player_profiles(Player players[], int max);
 void save_player_profiles(Player players[], int n);
 int find_player(Player players[], int n, const char name[]);
 void update_player_stats(Player players[],int *count,const MatchRecord *match);
-int calculate_score(const char board[6][7], char piece);
+int calculate_score(char board[6][7], char piece);
 void record_match(const MatchRecord *match);
 int load_match_history(MatchRecord matches[],int max);
 void save_match_history(MatchRecord matches[],int size);
@@ -39,7 +40,9 @@ void display_player_stats(const Player *p);
 void display_leaderboard(Player players[], int quantity);
 void sort_players(Player players[], int count);
 void search_players(Player players[], int count);
-void filter_matches_by_date(MatchRecord matches[],int count,
-    const char start_date[],const char end_date[]);
+void filter_matches_by_date(MatchRecord matches[], int count,
+                            const char date[]);
 void display_match_history( MatchRecord matches[],int count);
+void display_highest_score_record(Player players[], int count);
+void leader_board_options(int option);
 #endif

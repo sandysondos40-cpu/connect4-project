@@ -6,6 +6,8 @@
 #define col 7
 #define NAME_SIZE 80
 #define TIME_SIZE 30
+extern Player players[1000];
+extern int player_count;
 typedef struct
 {
     char board[row][col];
@@ -26,6 +28,11 @@ typedef struct
 } GameState;
 void rules();
 int main_menu();
-void exit_program(void);
-void initialize_game(int option, Player *player1, Player *player2);
+void exit_program();
+void start_new_game(int option, Player *player1, Player *player2);
+void continue_saved_game(GameState *game);
+MatchRecord calculate_match_result(char board[][col], int game_id,
+                                   const char *mode,
+                                   const Player *player1,
+                                   const Player *player2);
 #endif
