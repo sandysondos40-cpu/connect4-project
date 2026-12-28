@@ -2,7 +2,7 @@
 #define MODES_H
 
 #include "game.h"
-
+void display_game_controls();
 void start_pvp(Player *player1, Player *player2);
 void start_pvc(Player *player1, Player *player2);
 void switch_player(int *current_player);

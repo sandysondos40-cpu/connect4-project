@@ -8,7 +8,21 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+void display_game_controls()
+{
+    printf("\n-----------------------------------------\n");
+    printf("              GAME CONTROLS              \n");
+    printf("-----------------------------------------\n");
 
+    printf("[1-7] Drop Piece\n");
+    printf("[U]   Undo\n");
+    printf("[R]   Redo\n");
+    printf("[N]   Restart\n");
+    printf("[S]   Save Game\n");
+    printf("[Q]   Quit Game\n");
+
+    printf("-----------------------------------------\n");
+}
 void start_pvp(Player *player1, Player *player2)
 {
     initialize_player(player1, &player_count);
@@ -23,13 +37,42 @@ void start_pvp(Player *player1, Player *player2)
     printf(blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
            player1->name, 0, player2->name, 0);
     display_board(board);
-
+    display_game_controls();
     for (;;) {
         char piece = (turn == 1) ? 'X' : 'O';
         printf(bright_cyan "\n%s (%c)" COLOR_RESET ", choose a column:\n",
                turn == 1 ? player1->name : player2->name, piece);
-
         int column = get_column_input(col);
+        GameCommand command = get_game_command(&column);
+        switch (command) {
+        case MOVE:
+        drop_piece(board, column, piece);
+        break;
+
+        case UNDO:
+         undo_move( &game_id);
+        break;
+
+    case REDO:
+        redo_move( &game_id);
+        break;
+
+    case RESTART:
+        restart_game( &game_id);
+        break;
+
+    case SAVE:
+        save_game(&game_id);
+        printf(bright_green "Game saved successfully!" COLOR_RESET "\n");
+        break;
+
+    case QUIT:
+        return;
+
+    case INVALID:
+        printf("Invalid input! Try again.\n");
+        break;
+}
         if (!drop_piece(board, column, piece)) {
             printf(bright_yellow "That column is full. Choose another column." COLOR_RESET "\n");
             continue;
@@ -77,13 +120,43 @@ void start_pvc(Player *player1, Player *player2)
     printf(blue "%s" COLOR_RESET ": %d | " magenta "Computer" COLOR_RESET ": %d\n",
            player1->name, 0, 0);
     display_board(board);
-
+    display_game_controls();
     for (;;) {
         int column;
         char piece = (turn == 1) ? 'X' : 'O';
         if (turn == 1) {
             printf(bright_cyan "\n%s (%c)" COLOR_RESET ", choose a column:\n", player1->name, piece);
             column = get_column_input(col);
+             GameCommand command = get_game_command(&column);
+        switch (command) {
+        case MOVE:
+        drop_piece(board, column, piece);
+        break;
+
+        case UNDO:
+         undo_move( &game_id);
+        break;
+
+    case REDO:
+        redo_move( &game_id);
+        break;
+
+    case RESTART:
+        restart_game( &game_id);
+        break;
+
+    case SAVE:
+        save_game(&game_id);
+        printf(bright_green "Game saved successfully!" COLOR_RESET "\n");
+        break;
+
+    case QUIT:
+        return;
+
+    case INVALID:
+        printf("Invalid input! Try again.\n");
+        break;
+}
         } else {
             column = computer_move(board);
             printf(magenta "\nComputer chooses column %d." COLOR_RESET "\n", column);
