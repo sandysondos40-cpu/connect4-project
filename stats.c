@@ -205,12 +205,13 @@ void sort_players(Player players[], int count)  //order playes as descending ord
 {
     for (int i = 0; i < count - 1; i++) {
         for (int j = 0; j < count - i - 1; j++) {
-            if (players[j].highest_score < players[j + 1].highest_score) {
-                Player temp = players[j];
-                players[j] = players[j + 1];
-                players[j + 1] = temp;
-            }
-            if(players[j].highest_score == players[j + 1].highest_score && players[j].wins < players[j + 1].wins) {
+            int left_lower_score =
+                players[j].highest_score < players[j + 1].highest_score;
+            int same_score_lower_wins =
+                players[j].highest_score == players[j + 1].highest_score &&
+                players[j].wins < players[j + 1].wins;
+
+            if (left_lower_score || same_score_lower_wins) {
                 Player temp = players[j];
                 players[j] = players[j + 1];
                 players[j + 1] = temp;
@@ -220,17 +221,28 @@ void sort_players(Player players[], int count)  //order playes as descending ord
 }
 void display_leaderboard(Player players[], int quantity){
     sort_players(players, quantity);
+    printf("\033[2J\033[H");
     printf(bright_blue "\n============== LEADERBOARD ==============\n" COLOR_RESET);
-    printf(bold_white "%-6s %-20s %-14s %-10s %-8s" COLOR_RESET "\n",
+    printf(bold_white "%-6s %-20s %-16s %-12s %-8s" COLOR_RESET "\n",
            "Rank", "Player", "Highest Score", "W-L-D", "Matches");
+    int rank = 1;
     for (int i = 0; i < quantity; i++) {
+        int duplicate = 0;
+        for (int j = 0; j < i; j++) {
+            if (strcmp(players[j].name, players[i].name) == 0) {
+                duplicate = 1;
+                break;
+            }
+        }
+        if (duplicate)
+            continue;
         char record[20];
         snprintf(record, sizeof(record), "%d-%d-%d",
                  players[i].wins,
                  players[i].losses,
                  players[i].draws);
-        printf(cyan "%-6d" COLOR_RESET " %-20s " yellow "%-14d" COLOR_RESET " %-10s %-8d\n",
-               i + 1,
+        printf(cyan "%-6d" COLOR_RESET " %-20s " yellow "%-16d" COLOR_RESET " %-12s %-8d\n",
+               rank++,
                players[i].name,
                players[i].highest_score,
                record,

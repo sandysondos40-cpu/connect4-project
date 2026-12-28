@@ -17,7 +17,7 @@ void reset_board(char board[][col]){
 }
 
 void display_board(char board[][col]){
-    const char *space = "                   \t             ";
+    const char *space = "      ";
 
     for(int i=0;i<col;i++){
         if(i == 0){

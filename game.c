@@ -7,6 +7,7 @@
 #include "stats.h"
 #include "board.h"
 #include "save_load.h"
+#include "history.h"
 #include <time.h>
 #include "modes.h"
 
@@ -125,10 +126,12 @@ void continue_saved_game(GameState *game)
     if (turn != 1 && turn != 2)
         turn = 1;
 
-    printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
-    printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: %s" COLOR_RESET "\n",
-           game->game_id, game->mode);
-    display_board(game->board);
+    save_move_history(game);
+
+    display_game_screen(game->mode, game->game_id,
+                        player1.name, player2.name,
+                        game->scorePlayer1, game->scorePlayer2,
+                        turn, game->board);
 
     for (;;) {
         int column;
@@ -136,11 +139,70 @@ void continue_saved_game(GameState *game)
 
         if (strcmp(game->mode, "PvC") == 0 && turn == 2) {
             column = computer_move(game->board);
-            printf(magenta "\nComputer chooses column %d." COLOR_RESET "\n", column);
+            printf("               " magenta "Computer chooses column %d." COLOR_RESET "\n", column);
         } else {
-            printf(bright_cyan "\n%s (%c)" COLOR_RESET ", choose a column:\n",
+            printf("               " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n",
                    turn == 1 ? player1.name : player2.name, piece);
-            column = get_column_input(col);
+            column = 0;
+            GameCommand command = get_game_command(&column);
+            switch (command) {
+            case UNDO:
+                undo_move(game);
+                turn = get_last_undo_player();
+                if (turn != 1 && turn != 2)
+                    turn = game->turn;
+                game->turn = turn;
+                game->currentPlayer = turn;
+                game->scorePlayer1 = calculate_score(game->board, 'X');
+                game->scorePlayer2 = calculate_score(game->board, 'O');
+                display_game_screen(game->mode, game->game_id,
+                                    player1.name, player2.name,
+                                    game->scorePlayer1, game->scorePlayer2,
+                                    turn, game->board);
+                continue;
+
+            case REDO:
+                redo_move(game);
+                turn = get_last_redo_player() == 1 ? 2 : 1;
+                if (turn != 1 && turn != 2)
+                    turn = game->turn;
+                game->turn = turn;
+                game->currentPlayer = turn;
+                game->scorePlayer1 = calculate_score(game->board, 'X');
+                game->scorePlayer2 = calculate_score(game->board, 'O');
+                display_game_screen(game->mode, game->game_id,
+                                    player1.name, player2.name,
+                                    game->scorePlayer1, game->scorePlayer2,
+                                    turn, game->board);
+                continue;
+
+            case RESTART:
+                restart_game(game);
+                turn = 1;
+                game->turn = 1;
+                game->currentPlayer = 1;
+                save_move_history(game);
+                display_game_screen(game->mode, game->game_id,
+                                    player1.name, player2.name,
+                                    game->scorePlayer1, game->scorePlayer2,
+                                    turn, game->board);
+                continue;
+
+            case SAVE:
+                save_game(game);
+                continue;
+
+            case QUIT:
+                return;
+
+            case MOVE:
+                break;
+
+            case INVALID:
+            case NONE:
+                printf(bright_red "Invalid command." COLOR_RESET "\n");
+                continue;
+            }
         }
 
         if (!drop_piece(game->board, column, piece)) {
@@ -150,22 +212,17 @@ void continue_saved_game(GameState *game)
         }
         game->moveCount++;
         game->currentPlayer = turn;
-        game->turn = turn;
         game->scorePlayer1 = calculate_score(game->board, 'X');
         game->scorePlayer2 = calculate_score(game->board, 'O');
-        printf("\033[2J\033[H");
-        printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
-        printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: %s" COLOR_RESET "\n",
-               game->game_id, game->mode);
-        printf(blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
-               player1.name, game->scorePlayer1,
-               player2.name, game->scorePlayer2);
-        display_game_controls();
-        display_board(game->board);
-        printf(bright_cyan "[1-7] Drop piece" COLOR_RESET "\n");
-        printf(bright_cyan "[U] Undo" COLOR_RESET
-               "  " bright_cyan "[R] Redo" COLOR_RESET
-               "  " bright_cyan "[N] Restart" COLOR_RESET "\n");
+        switch_player(&turn);
+        game->turn = turn;
+        game->currentPlayer = turn;
+        save_move_history(game);
+        save_game_silently(game);
+        display_game_screen(game->mode, game->game_id,
+                            player1.name, player2.name,
+                            game->scorePlayer1, game->scorePlayer2,
+                            turn, game->board);
 
         if (is_board_full(game->board)) {
             game->gameOver = 1;
@@ -181,13 +238,8 @@ void continue_saved_game(GameState *game)
             save_player_profiles(players, player_count);
             display_game_over(player1.name, player2.name,
                               match.score1, match.score2, winner);
-            delete_saved_game(game->game_id);
             return;
         }
-
-        switch_player(&turn);
-        game->turn = turn;
-        game->currentPlayer = turn;
     }
 }
 

@@ -31,7 +31,7 @@ int get_column_input(int cols) {
     char buf[32];
     int selected_col = 0;
     while (1) {
-        printf(bright_cyan "Enter column (1-%d):" COLOR_RESET " ", cols);
+        printf("               " bright_cyan "Enter column (1-%d):" COLOR_RESET " ", cols);
         if (!read_input(buf, (int)sizeof(buf))) {
             continue;
         }

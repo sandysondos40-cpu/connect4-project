@@ -29,7 +29,8 @@ int main() {
         }
         if (choice == 3) {   // Load saved game
             int game_id;
-            list_saved_games();
+            if (list_saved_games() == 0)
+                continue;
             printf(bright_cyan "Enter saved game ID:" COLOR_RESET "\n");
             if (scanf("%d", &game_id) != 1) {
                 clear_input_buffer();

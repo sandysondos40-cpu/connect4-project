@@ -6,8 +6,9 @@
 
 int generate_game_id();
 int save_game(const GameState *game);
+int save_game_silently(const GameState *game);
 int load_game(int game_id, GameState *game);
-void list_saved_games();
+int list_saved_games(void);
 int find_saved_game(int game_id);
 int validate_saved_game(int game_id);
 int delete_saved_game(int game_id);

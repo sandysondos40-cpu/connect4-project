@@ -9,34 +9,21 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-void display_game_controls()
+void display_game_screen(const char *mode, int game_id,
+                         const char *name1, const char *name2,
+                         int score1, int score2, int turn,
+                         char board[row][col])
 {
-    printf(bright_yellow "[S] Save Game" COLOR_RESET
-           "  " bright_red "[Q] Quit Game" COLOR_RESET "\n");
-}
-
-static void display_move_controls(void)
-{
-    printf(bright_cyan "[U] Undo" COLOR_RESET
-           "  " bright_cyan "[R] Redo" COLOR_RESET
-           "  " bright_cyan "[N] Restart" COLOR_RESET "\n");
-}
-
-static void refresh_game_screen(const char *mode, int game_id,
-                                const char *name1, const char *name2,
-                                int score1, int score2,
-                                char board[row][col])
-{
-    printf("\033[2J\033[H");
-    printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
-    printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: %s" COLOR_RESET "\n",
+    printf("\033[H\033[J");
+    printf(bold_white "CONNECT 4  |  Game ID: #%d  |  Mode: %s\n" COLOR_RESET,
            game_id, mode);
-    printf(blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
-           name1, score1, name2, score2);
-    display_game_controls();
+    printf("-------------------------------------------------------------\n");
+    printf(blue "Player 1 (X): %-28s" COLOR_RESET " Score: %d\n", name1, score1);
+    printf(blue "Player 2 (O): %-28s" COLOR_RESET " Score: %d\n", name2, score2);
+    printf(yellow "\nCurrent Turn: %s [%c]\n\n" COLOR_RESET,
+           turn == 1 ? name1 : name2, turn == 1 ? 'X' : 'O');
     display_board(board);
-    printf(bright_cyan "[1-7] Drop piece" COLOR_RESET "\n");
-    display_move_controls();
+    printf(bright_green "[1-7] Drop | [U] Undo | [R] Redo | [N] Restart | [S] Save | [Q] Quit\n" COLOR_RESET);
 }
 void start_pvp(Player *player1, Player *player2)
 {
@@ -57,18 +44,13 @@ void start_pvp(Player *player1, Player *player2)
     strftime(game.timestamp, sizeof(game.timestamp), "%Y-%m-%d %H:%M:%S", local);
     save_move_history(&game);
 
-    printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
-    printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: PvP" COLOR_RESET "\n", game.game_id);
-    printf(blue "%s" COLOR_RESET ": %d | " blue "%s" COLOR_RESET ": %d\n",
-           player1->name, 0, player2->name, 0);
-    display_game_controls();
-    display_board(game.board);
-    printf(bright_cyan "[1-7] Drop piece" COLOR_RESET "\n");
-    display_move_controls();
+    display_game_screen("PvP", game.game_id,
+                        player1->name, player2->name,
+                        0, 0, 1, game.board);
     int turn = 1;
     for (;;) {
         char piece = (turn == 1) ? 'X' : 'O';
-        printf(bright_cyan "\n%s (%c)" COLOR_RESET ", choose a column:\n",
+        printf("               " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n",
                turn == 1 ? player1->name : player2->name, piece);
         int column = 0;
         GameCommand command = get_game_command(&column);
@@ -80,10 +62,13 @@ void start_pvp(Player *player1, Player *player2)
             }
             game.moveCount++;
             game.currentPlayer = turn;
-            game.turn = turn;
             game.scorePlayer1 = calculate_score(game.board, 'X');
             game.scorePlayer2 = calculate_score(game.board, 'O');
+            switch_player(&turn);
+            game.turn = turn;
+            game.currentPlayer = turn;
             save_move_history(&game);
+            save_game_silently(&game);
             break;
 
         case UNDO:
@@ -91,9 +76,9 @@ void start_pvp(Player *player1, Player *player2)
             turn = get_last_undo_player();
             game.turn = turn;
             game.currentPlayer = turn;
-            refresh_game_screen("PvP", game.game_id,
+            display_game_screen("PvP", game.game_id,
                                 player1->name, player2->name,
-                                game.scorePlayer1, game.scorePlayer2,
+                                game.scorePlayer1, game.scorePlayer2, turn,
                                 game.board);
             continue;
 
@@ -102,18 +87,18 @@ void start_pvp(Player *player1, Player *player2)
             turn = get_last_redo_player() == 1 ? 2 : 1;
             game.turn = turn;
             game.currentPlayer = turn;
-            refresh_game_screen("PvP", game.game_id,
+            display_game_screen("PvP", game.game_id,
                                 player1->name, player2->name,
-                                game.scorePlayer1, game.scorePlayer2,
+                                game.scorePlayer1, game.scorePlayer2, turn,
                                 game.board);
             continue;
 
         case RESTART:
             restart_game(&game);
             turn = 1;
-            refresh_game_screen("PvP", game.game_id,
+            display_game_screen("PvP", game.game_id,
                                 player1->name, player2->name,
-                                game.scorePlayer1, game.scorePlayer2,
+                                game.scorePlayer1, game.scorePlayer2, turn,
                                 game.board);
             continue;
 
@@ -129,9 +114,9 @@ void start_pvp(Player *player1, Player *player2)
             printf("Invalid input! Try again.\n");
             continue;
         }
-        refresh_game_screen("PvP", game.game_id,
+        display_game_screen("PvP", game.game_id,
                             player1->name, player2->name,
-                            game.scorePlayer1, game.scorePlayer2,
+                            game.scorePlayer1, game.scorePlayer2, turn,
                             game.board);
 
         if (is_board_full(game.board)) {
@@ -144,11 +129,9 @@ void start_pvp(Player *player1, Player *player2)
                          (match.score2 > match.score1) ? 2 : 0;
             display_game_over(player1->name, player2->name,
                               match.score1, match.score2, winner);
-            delete_saved_game(game.game_id);
             return;
         }
 
-        switch_player(&turn);
     }
 }
 
@@ -176,20 +159,15 @@ void start_pvc(Player *player1, Player *player2)
     save_move_history(&game);
 
     int turn = 1;
-    printf(bright_blue "\n========== CONNECT 4 ==========\n" COLOR_RESET);
-    printf(cyan "Game ID: %d" COLOR_RESET " | " yellow "Mode: PvC" COLOR_RESET "\n", game.game_id);
-    printf(blue "%s" COLOR_RESET ": %d | " magenta "Computer" COLOR_RESET ": %d\n",
-           player1->name, 0, 0);
-    display_game_controls();
-    display_board(game.board);
-    printf(bright_cyan "[1-7] Drop piece" COLOR_RESET "\n");
-    display_move_controls();
+    display_game_screen("PvC", game.game_id,
+                        player1->name, "Computer",
+                        0, 0, 1, game.board);
     for (;;) {
         int column;
         int piece_dropped = 0;
         char piece = (turn == 1) ? 'X' : 'O';
         if (turn == 1) {
-            printf(bright_cyan "\n%s (%c)" COLOR_RESET ", choose a column:\n", player1->name, piece);
+            printf("               " bright_cyan "%s (%c)" COLOR_RESET ", choose a column:\n", player1->name, piece);
             column = 0;
             GameCommand command = get_game_command(&column);
         switch (command) {
@@ -210,9 +188,9 @@ void start_pvc(Player *player1, Player *player2)
             game.currentPlayer = 1;
             game.scorePlayer1 = calculate_score(game.board, 'X');
             game.scorePlayer2 = calculate_score(game.board, 'O');
-            refresh_game_screen("PvC", game.game_id,
+            display_game_screen("PvC", game.game_id,
                                 player1->name, "Computer",
-                                game.scorePlayer1, game.scorePlayer2,
+                                game.scorePlayer1, game.scorePlayer2, turn,
                                 game.board);
             continue;
 
@@ -225,18 +203,18 @@ void start_pvc(Player *player1, Player *player2)
             game.currentPlayer = 1;
             game.scorePlayer1 = calculate_score(game.board, 'X');
             game.scorePlayer2 = calculate_score(game.board, 'O');
-            refresh_game_screen("PvC", game.game_id,
+            display_game_screen("PvC", game.game_id,
                                 player1->name, "Computer",
-                                game.scorePlayer1, game.scorePlayer2,
+                                game.scorePlayer1, game.scorePlayer2, turn,
                                 game.board);
             continue;
 
         case RESTART:
             restart_game(&game);
             turn = 1;
-            refresh_game_screen("PvC", game.game_id,
+            display_game_screen("PvC", game.game_id,
                                 player1->name, "Computer",
-                                game.scorePlayer1, game.scorePlayer2,
+                                game.scorePlayer1, game.scorePlayer2, turn,
                                 game.board);
             continue;
 
@@ -254,7 +232,7 @@ void start_pvc(Player *player1, Player *player2)
 }
         } else {
             column = computer_move(game.board);
-            printf(magenta "\nComputer chooses column %d." COLOR_RESET "\n", column);
+            printf("               " magenta "Computer chooses column %d." COLOR_RESET "\n", column);
         }
 
         if (!piece_dropped && !drop_piece(game.board, column, piece)) {
@@ -262,13 +240,16 @@ void start_pvc(Player *player1, Player *player2)
         }
         game.moveCount++;
         game.currentPlayer = turn;
-        game.turn = turn;
         game.scorePlayer1 = calculate_score(game.board, 'X');
         game.scorePlayer2 = calculate_score(game.board, 'O');
+        switch_player(&turn);
+        game.turn = turn;
+        game.currentPlayer = turn;
         save_move_history(&game);
-        refresh_game_screen("PvC", game.game_id,
+        save_game_silently(&game);
+        display_game_screen("PvC", game.game_id,
                             player1->name, "Computer",
-                            game.scorePlayer1, game.scorePlayer2,
+                            game.scorePlayer1, game.scorePlayer2, turn,
                             game.board);
 
         if (is_board_full(game.board)) {
@@ -281,11 +262,8 @@ void start_pvc(Player *player1, Player *player2)
                          (match.score2 > match.score1) ? 2 : 0;
             display_game_over(player1->name, player2->name,
                               match.score1, match.score2, winner);
-            delete_saved_game(game.game_id);
             return;
         }
-
-        switch_player(&turn);
     }
 }
 
